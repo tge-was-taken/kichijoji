@@ -1,0 +1,76 @@
+caller	address	target	reason
+BtAtkEemyAct	8091D648	D1DevGetDriverAct	the enemy's action roll: the driver's enemyact item picks it (driver_enemy_act)
+lvupAllocProc	80043C90	lvupTestDown	the down test: the driver moves the cursor off a stat at its cap
+evtRunScript	80052F1C	evtExecDriverCmd	the command call: the driver sees each command's pc (driver_event_cmd)
+BtTalkRun	80056970	evtStartDriverTalk	the talk script start: the driver's talk item starts its procedure (driver_talk_start)
+D1EncEnmGet	8004AEBC	D1EncGetDriverRand	the encounter row entry: the driver's talk item picks its demon (driver_encount_rand)
+dngCheckEncount	8004EFD0	D1EncCheckDriverRoll	expert mode's encounter roll: the driver's talk item passes it (driver_encount_roll)
+evtTypeProc	8411B8B8	evtTypeSetPrimPtr	the prim pointer after the draw mode: bug evtTypeDrawModeUnreserved
+shopAntiqueListCreate	82920F70	shopFormatPrice	price text through a zeroed pointer: bug shopAntiquePriceNull
+shopAntiqueListCreate	82920F90	shopFormatPrice	price text through a zeroed pointer: bug shopAntiquePriceNull
+shopAntiqueListCreate	82920FB0	shopFormatPrice	price text through a zeroed pointer: bug shopAntiquePriceNull
+shopAntiqueListCreate	82920FD0	shopFormatPrice	price text through a zeroed pointer: bug shopAntiquePriceNull
+ragInfoProc	8311B2B0	ragGetTitleLen	the spirit info title before Rag sets it: bug ragInfoTitleNull
+shopSellListCreate	82920D50	shopFormatSellPrice	price text through a zeroed pointer: bug shopSellPriceNull
+shopListClearTexts	82920A34	shopClearPriceTexts	the price text pointers of a full bag: bug shopSellListLong
+msgWinUpdate	80069F84	msgGetBattleMsgSpeed	battle speed: quick messages above standard
+BtMsgWaitProc	80921778	btUpdateMsgWin	battle speed: messages go on without a button at max and skip
+BtAtk_Attack	8091B2BC	btGetBattleEffect	battle speed: no flash at skip
+BtAtkMsgSelect	8091BCC4	btGetBattleEffect	battle speed: no attack animation at skip
+BattleOpen	80918E04	btCreateAnim	battle speed: the enemy's entrance animation
+BtAtk_Attack	8091B474	btCreateAnim	battle speed: the attack animation
+animUpdateTask	8001F310	animAdvanceFrames	battle speed: steps of the battle animation
+msgOpenTalk	80049184	cfgGetTextWaitMode	text speed: typed or whole text
+savOpenMsg	8005D7AC	cfgGetTextWaitMode	text speed: typed or whole text
+winTopMsgTask	8006DC90	cfgGetTextWaitMode	text speed: typed or whole text
+msgWinUpdate	80069F74	msgGetTextSpeed	text speed: field menu messages
+msgRunTalk	80056594	msgReadPadSkip	text speed: holding Circle skips messages
+msgScrollProc	80048398	msgScrollText	text speed: lines scroll away at once at instant
+msgScroll	80048EF4	msgScrollCurrentPage	the current page past the last: bug msgScrollPastEnd
+dngUpdate	8003109C	dngAdvanceDoor	movement speed: doors open in half the frames at fast
+dngUpdate	80031104	dngAdvanceMoveZ	movement speed: dungeon steps twice as fast
+dngUpdate	80031134	dngAdvanceMoveX	movement speed: dungeon steps twice as fast
+dngUpdate	8003116C	dngAdvanceTurn	movement speed: dungeon turns twice as fast
+dngUpdate	8003118C	dngAdvanceSlide	movement speed: wall bumps twice as fast
+dngAnimMoveX	80030D9C	dngFadeOutStep	movement speed: the fade of a step through a door
+dngAnimMoveZ	80030F38	dngFadeOutStep	movement speed: the fade of a step through a door
+dngUpdateStepFade	80030750	dngFadeInStep	movement speed: the fade back after a door
+FieldMapProc	8001574C	m2dStartStep	movement speed: 2D map steps twice as fast
+FieldMapProc	8001575C	m2dAdvanceStep	movement speed: 2D map steps twice as fast
+BtStartEncount	80917DBC	btStartMapEncount	retry battle: the snapshot of a 2D map encounter's start
+BtStartEncount	80917DCC	btStartDungeonEncount	retry battle: the snapshot of a dungeon encounter's start
+evtCmdBattle	80053E0C	btStartEventBattle	retry battle: the snapshot of an event battle's start
+scnUpdateModeBattle	80044D48	btStartGameOver	retry battle: Retry or Give up after a lost encounter
+evtCmdBattle	80053E68	btStartGameOver	retry battle: Retry or Give up after a lost event battle
+evtPicTask	800266DC	evtPicShakeStep	rumble: each cycle of an event picture's shake
+BtAtkDamageApply	8091CB2C	btApplyHpChange	rumble: a hit on the party or the hero, the skill Critical
+BtAtk_Attack	8091B5F8	btSetDead	rumble: a demon's death
+dngApplyTrapDamage	8003ACD4	dngApplyTrapHpDamage	rumble and difficulty: trap damage to the party
+dngApplyTrapDamage	8003ADC0	dngApplyTrapHpDamage	rumble and difficulty: trap damage to the party
+BtAtkDamageApply	8091CB14	btSetDamageArg	difficulty: damage taken and dealt in battle, the driver logs each hit
+dngApplyFloorStatus	8003AF78	dngApplyFloorHpDamage	difficulty: damage taken from a damage floor, the driver logs it
+BattleEndCheck	8091AE64	btGetExpGain	difficulty: EXP after battle
+BattleEndCheck	8091AD94	btGetMoneyGain	difficulty: macca after battle
+dngUpdateEncount	8003A898	dngAddEncount	difficulty: dungeon encounter rate
+m2dUpdateEncount	80045ABC	m2dAddEncount	difficulty: 2D map encounter rate
+cfgOpen	800495D4	cfgLoadPages	options pages: MESSAGE SPEED shows play.text_speed, the port pages open
+cfgProc	80049654	cfgReadPadPages	options pages: L1 and R1 switch pages, a port page takes the pad
+cfgProc	80049828	cfgGetPageHeading	options pages: the heading names the port page
+cfgProc	800498A0	cfgDrawPages	options pages: a port page draws in place of the CONFIG rows
+cfgProc	80049640	cfgKillPages	options pages: the settings file is written on close
+cfgProc	800497F0	cfgKillPages	options pages: the settings file is written on close
+savLoadOpenCard	8005FF9C	savLoadAnyFile	autosave: the AUTO row counts as a file
+savLoadOpenCard	8005FFAC	savLoadIsCardReady	autosave: a card without a save file lists the AUTO row
+savLoadReadFiles	8006013C	savLoadEndReadFiles	autosave: the AUTO row from the autosave file
+savCheckButtons	8005D314	savUpdateListCursor	autosave: the cursor reaches the AUTO row
+savUpdateCursor	8005CFE0	savWrapCursor	autosave: the cursor wraps over four rows
+savTask	8005B92C	savDrawList	autosave: with AUTO selected the boxes show FILE2, FILE3, AUTO
+savDrawFiles	8005C358	savFormatFileLabel	autosave: the shifted rows' labels
+savDrawFiles	8005C5C4	savGetAreaText	autosave: the AUTO row's area name as CONTINUE shows it
+savLoadSelectFile	800602C0	savLoadEndSelect	autosave: AUTO loads without the file number prompt
+savLoadRead	8006047C	savLoadStartRead	autosave: AUTO reads the autosave file
+code_t_2cname	8005908C	namCreateDefault	default names: the name entry starts with a name
+dngDraw	80029454	dngSortObject	widescreen: polygons the GTE flags near the camera are clipped and drawn
+dngDraw	80029528	dngSortObject	widescreen: polygons the GTE flags near the camera are clipped and drawn
+gfxEndFrame	8001A718	gfxDrawFrameEnv	widescreen: the scene OT entry the walk ends at, kept before gfxEndFrame cuts it
+gfxEndFrame	8001A740	gfxDrawSceneOt	widescreen: the scene OT drawn past its near cut after dngDraw

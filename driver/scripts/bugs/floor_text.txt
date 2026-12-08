@@ -1,0 +1,16 @@
+# Soak seed 310 (79c822e) as fixed items: the battle on the damage floor at 1 19 23 56 ends with the floor effect
+# message, which formats through a pointer nothing sets (dngMenuTextNull).
+pace on
+movie skip
+frames 300
+hold start 1
+wait 24
+hold start 1
+wait 33
+frames 120
+warp 77
+location 1 19 23 56 0
+frames 600
+battle 207 49
+wait 600
+exit

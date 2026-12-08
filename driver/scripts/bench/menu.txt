@@ -1,0 +1,9 @@
+# Benchmark: the CONFIG screen of the system menu, idle (options.txt).
+pace on
+movie skip
+frames 300
+field 0 0 22 83 0
+options down right down down right up left
+tag measure
+wait 600
+exit

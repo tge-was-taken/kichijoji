@@ -1,0 +1,9 @@
+name	kind	reason
+dngGetDirTo	unset local	the direction local (v1) is unset when both positions are equal; the PS1 returns the caller's v1
+dngGetTurnToTarget	unset local	the side local (a1) is unset when the party stands on the target; the command local (t0) for a sum outside 0-3, which the wrap excludes
+dngGetTargetSide	unset local	the result local (t0) is unset on the switch default, a difference outside 0-7
+animCalcEase	unset local	the result local (t0) is unset for a mode other than 0 and 1
+dngTurn	unset local	the view local (a2) is unset for cmd 5 and commands outside 2-8; the callers checked pass 2, 3, 4 and 8
+DAChrParGet	unset local	the result local (a2) is unset for a parameter kind outside 0-5
+DAChrBParCal	unset local	the result local (a3) is unset for a parameter kind outside 0-5
+BtFlashEnemyArea	unset local	the color locals (a2, a3) are unset for a negative area

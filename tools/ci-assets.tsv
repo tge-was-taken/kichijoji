@@ -1,0 +1,120 @@
+path	bytes	zstd19_bytes	used_by
+data/port/export/calls.tsv	12508	2489	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/functions.tsv	290580	52904	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/jumptables.tsv	5305	2072	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/names.tsv	407506	80029	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/pointers.tsv	250668	36692	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/prototypes.tsv	195740	35843	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/segments.tsv	474	216	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/types.tsv	103942	20134	build: data write, asm2c translate, data check (SMT_EXPORT)
+data/port/export/types.h	368776	51904	build: data write, asm2c translate (SMT_EXPORT)
+data/catalog/maps.tsv	55315	6940	build: sweep header (SMT_CATALOG)
+data/catalog/map_events.tsv	65109	8953	build: sweep header (SMT_CATALOG)
+data/catalog/bosses.tsv	14983	2612	build: sweep header (SMT_CATALOG)
+data/catalog/places.tsv	14468	1304	build: sweep header (SMT_CATALOG)
+data/catalog/event_procs.tsv	69456	18917	build: sweep header (SMT_CATALOG)
+data/catalog/event_disasm.tsv	295191	65188	build: sweep header (SMT_CATALOG)
+data/catalog/demons.tsv	59225	18777	build: sweep header (SMT_CATALOG)
+data/catalog/encounter_tables.tsv	11507	3692	build: sweep header (SMT_CATALOG)
+data/catalog/encounter_areas.tsv	34328	3258	build: sweep header (SMT_CATALOG)
+data/catalog/items.tsv	23178	4428	build: sweep header (SMT_CATALOG)
+data/catalog/shops.tsv	16473	3823	build: sweep header (SMT_CATALOG)
+data/catalog/event_battles.tsv	8589	1830	build: sweep header (SMT_CATALOG)
+data/catalog/fusion.tsv	215702	13436	build: sweep header (SMT_CATALOG)
+data/catalog/skills.tsv	11353	2077	build: sweep header (SMT_CATALOG)
+disc/ATLUS.STR	5344768	3565195	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/data0000.bin	57344	22720	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0001.bin	40960	15138	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0002.bin	34816	15083	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0003.bin	6144	2363	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0004.bin	55296	18511	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0005.bin	16384	6189	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0006.bin	10240	4397	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/data0007.bin	22528	9978	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/DATA.BIN	33153024	5243721	smt1 ctests at run time (SMT_DISC)
+disc/END00.STR	8220384	2361659	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/G_OVER00.STR	8876800	3113118	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/KONGO.STR	6484736	3358750	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/manifest.tsv	1691	934	build disc manifest; every smt1 ctest (boot, save-load, phase-*, ...)
+disc/OP01.STR	6751040	2330997	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/OP02_A.STR	19458880	2451119	smt1 ctests (movie playback, movie test); SMT_DISC
+disc/SLPS_031.70	688128	253004	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/SYSTEM.CNF	68	81	build: data write, asm2c (SLPS, data000N), icon (SLPS); every smt1 ctest reads it at run time (SMT_DISC)
+disc/TERMINAL.STR	1518400	752148	smt1 ctests (movie playback, movie test); SMT_DISC
+data/ps1en/disc/SLPS_031.70	688128	253102	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/enpatch.bin	31304	15884	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0000.bin	57344	22735	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0001.bin	40960	15155	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0002.bin	34816	15088	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0003.bin	6144	2363	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0004.bin	55296	18532	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0005.bin	16384	6188	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0006.bin	10240	4412	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/data0007.bin	22528	9988	build: data write, asm2c translate (SMT_DISC_EN)
+data/ps1en/disc/manifest.tsv	1781	982	English-disc ctests (movie-subtitles, english-fusion, bug-floor-text-en, English sweeps) (SMT_DISC_EN)
+data/ps1en/disc/SYSTEM.CNF	68	81	English-disc ctests at run time (SMT_DISC_EN)
+data/ps1en/disc/DATA.BIN	33153024	5270691	English-disc ctests at run time (SMT_DISC_EN)
+data/ps1en/disc/ATLUS.STR	5344768	3565195	movie-subtitles (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/END00.STR	8220384	2361659	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/G_OVER00.STR	8876800	3113118	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/KONGO.STR	6484736	3358750	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/OP01.STR	6751040	2330997	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/OP02_A.STR	19458880	2451119	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1en/disc/TERMINAL.STR	1518400	752148	English-disc ctests (SMT_DISC_EN); same bytes as the Japanese disc
+data/ps1/image/smt1-jp.bin	132443472	26667988	smt1 ctests (disc_image, vcdiff, setup-japanese, setup-english; SMT_DISC_IMAGE)
+data/ps1/image/smt1-en-v1.1.xdelta	298465	298324	smt1 ctests (disc_image, vcdiff, setup-english; SMT_ENGLISH_PATCH)
+data/port/vectors/vectors.bin	111247008	5911703	ctest replay (SMT_VECTORS)
+data/port/frames/title-615/vram-01.bin	1048576	110090	ctest title-frame (SMT_TITLE_FRAME)
+data/port/gpudump/battle.gpd	5249852	171727	ctest gpudump-battle, gpudump-battle-4x (SMT_GPU_DUMPS)
+data/port/gpudump/vram-200.bin	1048576	159590	ctest gpudump-battle, gpudump-battle-4x (SMT_GPU_DUMPS)
+data/port/gpudump/vram-400.bin	1048576	159162	ctest gpudump-battle, gpudump-battle-4x (SMT_GPU_DUMPS)
+data/port/gpudump/vram-600.bin	1048576	159411	ctest gpudump-battle, gpudump-battle-4x (SMT_GPU_DUMPS)
+data/port/audio/redux-title/redux.wav	23960012	12671110	ctest title-audio (SMT_TITLE_AUDIO)
+data/port/phases/redux/title/script.txt	39	52	ctest phase-title (SMT_PHASES)
+data/port/phases/redux/title/vram-site-220.bin	1048576	106319	ctest phase-title (SMT_PHASES)
+data/port/phases/redux/title/vram-site-320.bin	1048576	108697	ctest phase-title (SMT_PHASES)
+data/port/phases/redux/title/vram-site-410.bin	1048576	110216	ctest phase-title (SMT_PHASES)
+data/port/phases/redux/field_dungeon/script.txt	150	132	ctest phase-dungeon, subpixel-dungeon, filter-dungeon (SMT_PHASES)
+data/port/phases/redux/field_dungeon/vram-site-210.bin	1048576	185813	ctest phase-dungeon (SMT_PHASES)
+data/port/phases/redux/field_dungeon/vram-site-510.bin	1048576	166863	ctest phase-dungeon (SMT_PHASES)
+data/port/phases/redux/field_dungeon/vram-site-1010.bin	1048576	166859	ctest phase-dungeon (SMT_PHASES)
+data/port/phases/redux/event/script.txt	79	79	ctest phase-event, text-speed (SMT_PHASES)
+data/port/phases/redux/event/vram-site-400.bin	1048576	162411	ctest phase-event (SMT_PHASES)
+data/port/phases/redux/event/vram-site-620.bin	1048576	188616	ctest phase-event (SMT_PHASES)
+data/port/phases/redux/event/vram-site-1020.bin	1048576	181339	ctest phase-event (SMT_PHASES)
+data/port/phases/redux/battle/script.txt	301	230	ctest phase-battle, battle-speed (SMT_PHASES)
+data/port/phases/redux/battle/vram-site-320.bin	1048576	159585	ctest phase-battle (SMT_PHASES)
+data/port/phases/redux/battle/vram-site-600.bin	1048576	159590	ctest phase-battle (SMT_PHASES)
+data/port/phases/redux/options/script.txt	221	172	ctest phase-options (SMT_PHASES)
+data/port/phases/redux/options/vram-site-1212.bin	1048576	113767	ctest phase-options (SMT_PHASES)
+data/port/phases/redux/options/vram-site-1262.bin	1048576	113712	ctest phase-options (SMT_PHASES)
+data/port/phases/redux/field_map/script.txt	116	110	ctest phase-fieldmap (SMT_PHASES)
+data/port/phases/redux/field_map/vram-site-370.bin	1048576	121152	ctest phase-fieldmap (SMT_PHASES)
+data/port/phases/redux/field_map/vram-site-510.bin	1048576	121151	ctest phase-fieldmap (SMT_PHASES)
+data/port/phases/redux/field_map/vram-site-910.bin	1048576	121110	ctest phase-fieldmap (SMT_PHASES)
+data/port/phases/redux/field_map/vram-site-1070.bin	1048576	121161	ctest phase-fieldmap (SMT_PHASES)
+data/port/phases/redux/newgame/script.txt	42	55	ctest phase-newgame (SMT_PHASES)
+data/port/phases/redux/newgame/vram-site-170.bin	1048576	100847	ctest phase-newgame (SMT_PHASES)
+data/port/phases/redux/newgame/vram-site-230.bin	1048576	103144	ctest phase-newgame (SMT_PHASES)
+data/port/phases/redux/newgame/vram-site-380.bin	1048576	122153	ctest phase-newgame (SMT_PHASES)
+data/port/phases/redux/newgame/vram-site-980.bin	1048576	126686	ctest phase-newgame (SMT_PHASES)
+data/port/vectors/vectors.bin	111247008	5911703	ctest replay (SMT_VECTORS)
+TOTAL_KEPT	594706197	102613639	100 files
+TOTAL_KEPT_data	503964566	79088534	81 files under data/
+TOTAL_KEPT_build_disc	90741631	23525105	19 files under build/disc (movies and DATA.BIN barely compress)
+TOTAL_DATA_DIR_ALL	19875181769		data/ as it is (du apparent size)
+TOTAL_DROPPED_data	19482464211		data/ minus kept
+# Notes: what can be dropped
+# data/runtime (17.9 GB): traces and runs, no build or ctest reads it
+# data/port/phases/redux/*: per phase everything except script.txt and the vram-site-N.bin listed (state-*.sstate, vram-01..03, other vram-site-*, memcards, counts/indirect/tags/result/redux.log, png)
+# data/port/phases/redux/runs.log; data/port/movies (445 MB, compare scripts, logs, port/redux/ref captures); data/port/replay (s8 logs); data/port/crash-title (logs, err/out); data/port/vectors/{runs,scripts,coverage.tsv,functions.tsv,runs.log} (vectors.bin is the packed result)
+# data/port/frames/{phase,sweep,phase.txt,sweep.txt} and title-615 except vram-01.bin; data/port/audio/port-title and redux-title except redux.wav
+# data/port/*.tsv, ptr_*.txt, survey_*.txt (analysis outputs); data/port/export/types.tsv is kept only because data write and data check read it
+# data/catalog: the other tsv files and catalog/scratch (python and C scripts) are not read by the build
+# data/ps1en except disc/: smt1_en.bin (132 MB), en/, jp/, strtab/, en_patch_blob*.bin
+# data/{gba,snes,snes-patch,recomp,...}: other projects
+# The English-disc ctests (movie-subtitles, english-fusion, bug-floor-text-en, English sweeps) register only when ps1en/disc/manifest.tsv exists, so a checkout with only enpatch.bin still configures
+# Tests that need no external data: config, memory, vblank, ptr32, options-apply, crash-*, startup-*, difficulty, rumble-*, movement-speed, retry-battle, save-state, save-load (disc only), data (export+disc), boot (disc)
+# CMake: SMT_CATALOG files read: maps, map_events, bosses, places, event_procs, event_disasm (header deps), plus demons, encounter_tables, encounter_areas (TalkScripts), items, shops, event_battles, fusion, skills (boss parties, cures)
+# build/disc is the Japanese disc and ps1en/disc is the English patch disc: SLPS_031.70 and data000N.bin differ, data0003.bin is identical
+# Scripts under driver/scripts and tests/replay-baseline.tsv are in the repo, not in the assets

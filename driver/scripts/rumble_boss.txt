@@ -1,0 +1,7 @@
+# Rumble: boss 11 hurts the party and then the hero (party_hit, hero_damage).
+pace on
+tag boot
+frames 600
+location 1 8 61 5 0
+boss 11
+exit

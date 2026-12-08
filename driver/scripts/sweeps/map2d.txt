@@ -1,0 +1,8 @@
+# map2d sweep: the 2D map outside place @ID@ (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 120
+map2d @ID@
+wait 4
+exit

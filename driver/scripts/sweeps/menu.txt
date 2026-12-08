@@ -1,0 +1,23 @@
+# menu sweep: event file @1@ procedure @2@, which opens a shop, healer, terminal, fusion or party menu, scrolled and
+# chosen through with a party, a full COMP, every item and money (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+stock 31 242
+bag 9
+money 999999 99999
+level 50
+bit 0
+bit 1
+bit 2
+frames 2400
+press circle 20
+queue circle*6 down*30 up*30 circle*3 down*20 up*20 r1*3 l1*3 right*3 left*3 circle*3 cross*3
+queue down circle*6 down*20 up*20 circle*3 cross*6 down*2 circle*6 down*20 up*20 circle*3 cross*6
+queue down*3 circle*6 cross*8 up circle*6 cross*8
+event @ID@
+wait 4
+exit

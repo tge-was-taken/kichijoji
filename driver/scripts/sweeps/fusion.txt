@@ -1,0 +1,22 @@
+# fusion sweep: the cathedral (event 5:1, code_t 30) with Salamander, Undine and Sylph in the party (the sword
+# fusions' demons), a full COMP, 9 of every item (the swords) and money; top menu row @ID@ (0 two demons, 1 three,
+# 2 leave, 3 sword), each pick list's first row with a result the hero (level 99) can take, the result confirmed, then
+# leave
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 62 63 64
+stock 31 242
+bag 9
+money 999999 99999
+level 99
+bit 0
+bit 1
+bit 2
+frames 6000
+fusion @ID@
+event 5 1
+wait 4
+exit

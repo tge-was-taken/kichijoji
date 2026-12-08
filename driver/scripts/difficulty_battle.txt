@@ -1,0 +1,9 @@
+# Difficulty: the hero alone against a random encounter in the dungeon corridor; every enemy action is an attack, so
+# the hero takes damage and still wins (EXP and macca paid).
+pace on
+tag boot
+frames 300
+location 1 8 61 5 2
+enemyact 0
+battle
+exit

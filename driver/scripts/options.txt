@@ -1,0 +1,11 @@
+# The system menu's CONFIG screen on 2D map 0: rows moved and values changed with the pad.
+pace on
+tag boot
+frames 900
+field 0 0 22 83 0
+options down right down down right up left
+wait 20
+tag shown
+wait 50
+tag blink
+exit

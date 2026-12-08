@@ -1,0 +1,5 @@
+pace on
+tag boot
+frames 300
+title
+exit

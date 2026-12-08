@@ -1,0 +1,5 @@
+Game code and data
+
+This file is translated from, decompiled from, or copies data of the original game. It belongs to its
+copyright holder and is not licensed by this project. No permission to use, copy, modify or
+distribute it is granted here.

@@ -1,0 +1,104 @@
+Kichijoji, a native port of SMT1 (PlayStation 1) for @readme_os@ (x86-64)
+
+@readme_needs@ and your own disc image of the game
+(Japanese release, SLPS-03170). No game data is included.
+
+First start: put the disc image (.cue and .bin) next to @readme_exe@, and for English also the English
+patch 1.1 file (.xdelta) as distributed; a .bin already patched to English works too. Run @readme_exe@.
+It checks the image, applies the patch and writes the game files to @readme_data@; later starts
+use that folder, and the image can be removed. Without an image next to @readme_exe@ a setup window
+opens: choose the image and the patch there (or drop the files on it), then Start.
+
+The game starts borderless on the whole screen. Alt+Enter switches to a window, sized to the
+largest multiple of 320x240 that fits the screen, and back. Closing the window asks before
+quitting; QUIT GAME on the title screen and in the system menu (START on the field) does too.
+
+Keyboard
+  Arrow keys   D-pad
+  Z, X         Circle, Cross
+  S, A         Triangle, Square
+  Q, W         L1, R1
+  E, R         L2, R2
+  Enter        Start
+  Right Shift  Select
+  F5, F8       Save state, load state
+  Alt+Enter    Window or borderless
+
+Gamepad (every connected gamepad works at once, hot plug works)
+  D-pad, left stick                D-pad
+  South, east button               Cross, Circle
+  North, west button               Triangle, Square
+  Shoulders, triggers              L1, R1, L2, R2
+  Start, Back                      Start, Select
+  Back + left or right trigger     Save state, load state
+
+Options
+  CONFIG on the title screen opens the port's pages. START on the field opens the system menu;
+  its CONFIG shows the game's own rows, and L1 and R1 switch to the port's pages: GAMEPLAY, DIFFICULTY, DISPLAY, RENDER, AUDIO, CONTROLS,
+  KEYBOARD, GAMEPAD. Changes apply at once and are saved to @readme_settings@, which
+  you can also edit while the game runs.
+
+  PRESET, the first row of GAMEPLAY, sets many rows at once:
+    VANILLA+  (default) bug fixes, save states, autosave, V-Sync and rumble on, the rest as the
+              original
+    ORIGINAL  the PlayStation 1 game as it was
+
+  GAMEPLAY also has battle, text and movement speed, retry battle, save states, autosave and
+  two bug switches: BREAKING BUGS (crashes, lock-ups, lost progress) and OTHER BUGS
+  (everything else).
+
+Save states
+  F5 saves anywhere, F8 loads, also on the title screen. There is one slot, @readme_saves@savestate.state.
+  A box at the top left says what happened. A state from another version of the port is
+  refused. Save states do not work in the options, during movies or while the memory card
+  is in use.
+
+Autosave
+  Each time you enter a new room or map, the game is saved to @readme_saves@autosave.auto once you are
+  free to move (not during events or battles). To load it, pick LOAD GAME on the title and
+  move to AUTO below FILE3. AUTO loads at once, without the confirm prompt. Your memory card
+  saves are not touched. A damaged file shows ERROR DATA and is not loaded.
+
+Saves and logs
+  The memory card is @readme_saves@memory-card.mcd. Copy the saves folder to keep or move your saves. Logs
+  and crash reports go to @readme_logs@.@readme_symbols@
+  The first start moves the settings, saves and logs of earlier versions (named smt1) to these
+  names.
+
+Updates and crash reports
+@readme_updates@
+
+Language
+  The language follows the disc: English with the patch, else Japanese. Movies have no subtitles.
+  To change it, delete @readme_data@ and start again with the other image or patch.
+
+CRT filter
+  DISPLAY > SCREEN FILTER > CRT draws the picture as a CRT TV; CRT INTENSITY sets how strong.
+  It is Real CRT Phosphor by gunkun, used under its terms (non-commercial use with credit);
+  see the real-crt-phosphor folder.
+
+Command line
+  @readme_cmd@ --scale=4               window size, 320x240 times N (default: fits the screen)
+  @readme_cmd@ --display.vsync=false   any settings.toml setting for this run, not saved
+  @readme_cmd@ --card=FILE             another memory card file
+  @readme_cmd@ --disc=DIR              another game files folder
+  @readme_cmd@ --setup=IMAGE [--patch=FILE]   set up the game files from that image (and patch)
+
+Credits
+  English translation patch v1.1: translation by Tom; hacking and programming by Fothsid;
+  title screen logo by FlashPV; special thanks to Gemini.
+  CRT filter: Real CRT Phosphor v1.4.3 by gunkun (non-commercial use with credit).
+  PCSX-Redux: reference behaviour and sound tables.
+  psx-spx (nocash) and the ps1dev standards: hardware documentation.
+  Raikaru's SMT1 (PlayStation 1) decompilation: function names and types.
+  Libraries: SDL3 (zlib), toml++ (MIT), RmlUi (MIT), FreeType (FreeType License; portions
+  copyright The FreeType Project), Terminus font (SIL OFL 1.1), XZ Embedded (0BSD),
+  sentry-native (MIT) and Crashpad (Apache-2.0).
+  Thanks to the PS1 emulation and reverse-engineering community.
+  This project is not affiliated with the game's publisher.
+
+License
+  Own code and documents: CC0-1.0. spu.cpp is GPL-2.0-or-later (tables from PCSX-Redux), so the
+  program as a whole is GPL-2.0-or-later while it includes that file. The CRT filter is
+  non-commercial. Game code and data are not licensed by this project; see LICENSE.txt.
+  Third-party components and their licenses: NOTICE.txt and the LICENSES folder.

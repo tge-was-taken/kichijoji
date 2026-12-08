@@ -1,0 +1,15 @@
+# battleitem sweep: a random encounter in which the hero uses item @ID@ on a member in the state
+# it needs or on the first enemy group, with demons 0 1 2 and the hero at level 10 (at level 1 the enemies can kill him
+# before his turn); the battle is then fought to its end (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 300
+location 1 8 61 5 2
+money 999999 99999
+bag 9
+level 10
+frames 3000
+battleitem @ID@ 0 1 2
+wait 300
+exit

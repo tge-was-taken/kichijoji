@@ -1,0 +1,16 @@
+# Old Police Dept B1 (map 12): the chest at 12,23 is opened and its item message left open, then an event elsewhere
+# needs its location. The scene request must wait for the message: cut off, its talk step crashes the event's talk.
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+level 50
+field 1 12 13 23 6
+walk up 1
+wait 30
+hold circle 1
+wait 60
+event 24 21
+exit

@@ -1,0 +1,29 @@
+{
+  "version": 10,
+  "configurePresets": [
+    {"name":"base","hidden":true,"generator":"Ninja","binaryDir":"${sourceDir}/build/${presetName}",
+     "cacheVariables":{"CMAKE_C_COMPILER":"clang-23","CMAKE_CXX_COMPILER":"clang++-23"}},
+    {"name":"win64-release","inherits":"base","toolchainFile":"${sourceDir}/cmake/mingw.cmake",
+     "cacheVariables":{"CMAKE_C_COMPILER":{"type":"FILEPATH","value":"${sourceDir}/tools/llvm-mingw/bin/x86_64-w64-mingw32-clang"},
+      "CMAKE_CXX_COMPILER":{"type":"FILEPATH","value":"${sourceDir}/tools/llvm-mingw/bin/x86_64-w64-mingw32-clang++"},
+      "CMAKE_BUILD_TYPE":"Release","SMT_SANITIZER":"","SMT_SDL3":"${sourceDir}/tools/sdl3-mingw"}},
+    {"name":"linux64-debug","inherits":"base","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","SMT_SANITIZER":"address,undefined,bounds"}},
+    {"name":"linux64-tsan","inherits":"base","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","SMT_SANITIZER":"thread"}},
+    {"name":"linux64-release","inherits":"base","cacheVariables":{"CMAKE_BUILD_TYPE":"Release","SMT_SANITIZER":""}},
+    {"name":"linux64-check","inherits":"base","cacheVariables":{"CMAKE_BUILD_TYPE":"Release","SMT_SANITIZER":"","SMT_CHECK_ACCESS":"ON"}}
+  ],
+  "buildPresets": [
+    {"name":"win64-release","configurePreset":"win64-release","jobs":4},
+    {"name":"linux64-debug","configurePreset":"linux64-debug","jobs":4},
+    {"name":"linux64-tsan","configurePreset":"linux64-tsan","jobs":4},
+    {"name":"linux64-release","configurePreset":"linux64-release","jobs":4},
+    {"name":"linux64-check","configurePreset":"linux64-check","jobs":4}
+  ],
+  "testPresets": [
+    {"name":"win64-release","configurePreset":"win64-release","output":{"outputOnFailure":true}},
+    {"name":"linux64-debug","configurePreset":"linux64-debug","output":{"outputOnFailure":true}},
+    {"name":"linux64-tsan","configurePreset":"linux64-tsan","output":{"outputOnFailure":true}},
+    {"name":"linux64-release","configurePreset":"linux64-release","output":{"outputOnFailure":true}},
+    {"name":"linux64-check","configurePreset":"linux64-check","output":{"outputOnFailure":true}}
+  ]
+}

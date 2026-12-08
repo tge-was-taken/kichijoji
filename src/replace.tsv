@@ -1,0 +1,525 @@
+name	level	kind	reason
+ApplyMatrixLV	libgte	exact	gte unit: the original's register traffic in C++
+CD_callback	libds	native	cd service (libcd and St* streaming)
+CD_cw	libds	native	cd service (libcd and St* streaming)
+CD_datasync	libds	native	cd service (libcd and St* streaming)
+CD_flush	libds	native	cd service (libcd and St* streaming)
+CD_getsector	libds	native	cd service (libcd and St* streaming)
+CD_getsector2	libds	native	cd service (libcd and St* streaming)
+CD_init	libds	native	cd service (libcd and St* streaming)
+CD_initintr	libds	native	cd service (libcd and St* streaming)
+CD_initvol	libds	native	cd service (libcd and St* streaming)
+CD_ready	libds	native	cd service (libcd and St* streaming)
+CD_set_test_parmnum	libds	native	cd service (libcd and St* streaming)
+CD_sync	libds	native	cd service (libcd and St* streaming)
+CD_vol	libds	native	cd service (libcd and St* streaming)
+CdDataCallback	libds	native	cd service (libcd and St* streaming)
+CdIntToPos	libds	native	cd service (libcd and St* streaming)
+CdPosToInt	libds	native	cd service (libcd and St* streaming)
+CdReady	libds	native	cd service (libcd and St* streaming)
+CdReadyCallback	libds	native	cd service (libcd and St* streaming)
+ChangeClearPAD	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+ChangeClearRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+CheckCallback	libetc	native	vblank service
+ClearImage	libgpu	native	renderer
+ClearImage2	libgpu	native	renderer
+ClearOTagR	libgpu	native	renderer
+CloseEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+DMACallback	libetc	native	vblank service
+DS_cachefile	libds	native	cd service
+DS_call_start_cb	libds	native	cd service
+DS_clear_entry	libds	native	cd service
+DS_close	libds	native	cd service
+DS_complete_mode31	libds	native	cd service
+DS_complete_mode32	libds	native	cd service
+DS_complete_other	libds	native	cd service
+DS_cw	libds	native	cd service
+DS_cw_system	libds	native	cd service
+DS_init	libds	native	cd service
+DS_intr_complete	libds	native	cd service
+DS_intr_ready	libds	native	cd service
+DS_lastcom	libds	native	cd service
+DS_lastmode	libds	native	cd service
+DS_lastpos	libds	native	cd service
+DS_lastread	libds	native	cd service
+DS_lastseek	libds	native	cd service
+DS_newmedia	libds	native	cd service
+DS_queue_add	libds	native	cd service
+DS_queue_complete	libds	native	cd service
+DS_queue_flush	libds	native	cd service
+DS_queue_init	libds	native	cd service
+DS_queue_packet	libds	native	cd service
+DS_queue_ready_cb	libds	native	cd service
+DS_queue_send	libds	native	cd service
+DS_queue_tail	libds	native	cd service
+DS_queue_vsync	libds	native	cd service
+DS_read_end	libds	native	cd service
+DS_read_next	libds	native	cd service
+DS_read_ready	libds	native	cd service
+DS_read_reset	libds	native	cd service
+DS_read_sync	libds	native	cd service
+DS_ready	libds	native	cd service
+DS_ready_callback	libds	native	cd service
+DS_ready_system_cb	libds	native	cd service
+DS_ready_system_restart	libds	native	cd service
+DS_ready_system_start	libds	native	cd service
+DS_ready_system_sync	libds	native	cd service
+DS_reset_members	libds	native	cd service
+DS_restart	libds	native	cd service
+DS_result_push	libds	native	cd service
+DS_retry	libds	native	cd service
+DS_search_dir	libds	native	cd service
+DS_send	libds	native	cd service
+DS_set_read_mode	libds	native	cd service
+DS_shell_open	libds	native	cd service
+DS_start_callback	libds	native	cd service
+DS_stop	libds	native	cd service
+DS_sync	libds	native	cd service
+DS_sync_callback	libds	native	cd service
+DS_sync_cb	libds	native	cd service
+DS_system_active	libds	native	cd service
+DS_system_status	libds	native	cd service
+DS_update_status	libds	native	cd service
+DS_vsync	libds	native	cd service
+DS_vsync_callback	libds	native	cd service
+MulMatrix	libgte	exact	gte unit: the original's register traffic in C++
+MulMatrix2	libgte	exact	gte unit: the original's register traffic in C++
+PopMatrix	libgte	exact	gte unit: the original's register traffic in C++
+PushMatrix	libgte	exact	gte unit: the original's register traffic in C++
+ReadGeomScreen	libgte	exact	gte unit: the original's register traffic in C++
+RotMatrix_gte	libgte	exact	gte unit: the original's register traffic in C++
+RotTransPers4	libgte	exact	gte unit: the original's register traffic in C++
+SetBackColor	libgte	exact	gte unit: the original's register traffic in C++
+SetColorMatrix	libgte	exact	gte unit: the original's register traffic in C++
+SetDQA	libgte	exact	gte unit: the original's register traffic in C++
+SetDQB	libgte	exact	gte unit: the original's register traffic in C++
+SetFarColor	libgte	exact	gte unit: the original's register traffic in C++
+SetGeomOffset	libgte	exact	gte unit: the original's register traffic in C++
+SetGeomScreen	libgte	exact	gte unit: the original's register traffic in C++
+SetLightMatrix	libgte	exact	gte unit: the original's register traffic in C++
+SetRotMatrix	libgte	exact	gte unit: the original's register traffic in C++
+SetTransMatrix	libgte	exact	gte unit: the original's register traffic in C++
+SquareRoot0	libgte	exact	gte unit: the original's register traffic in C++
+DecDCTGetEnv	game	native	movie service (MDEC)
+DecDCTPutEnv	game	native	movie service (MDEC)
+DecDCTReset	game	native	movie service (MDEC)
+DecDCTin	game	native	movie service (MDEC)
+DecDCTinCallback	game	native	movie service (MDEC)
+DecDCTinSync	game	native	movie service (MDEC)
+DecDCTout	game	native	movie service (MDEC)
+DecDCToutCallback	game	native	movie service (MDEC)
+DecDCToutSync	game	native	movie service (MDEC)
+DecDCTvlc2	game	native	movie service (MDEC)
+DecDCTvlcBuild	game	native	movie service (MDEC)
+DecDCTvlcSize2	game	native	movie service (MDEC)
+DeliverEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+DisableEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+DrawOTag	libgpu	native	renderer
+DrawOTag2	libgpu	native	renderer
+DrawOTagEnv	libgpu	native	renderer
+DrawPrim	libgpu	native	renderer
+DrawSync	libgpu	native	renderer
+DrawSyncCallback	libgpu	native	renderer
+DsControl	libds	native	cd service
+DsControlB	libds	native	cd service
+DsDataCallback	libds	native	cd service
+DsEndReadySystem	libds	native	cd service
+DsGetSector	libds	native	cd service
+DsGetSector2	libds	native	cd service
+DsInit	libds	native	cd service
+DsIntToPos	libds	native	cd service
+DsLastPos	libds	native	cd service
+DsPacket	libds	native	cd service
+DsPosToInt	libds	native	cd service
+DsRead	libds	native	cd service
+DsRead2	libds	native	cd service
+DsReadBreak	libds	native	cd service
+DsReadCallback	libds	native	cd service
+DsReadSync	libds	native	cd service
+DsReady	libds	native	cd service
+DsReadyCallback	libds	native	cd service
+DsReadySystemMode	libds	native	cd service
+DsReset	libds	native	cd service
+DsSearchFile	libds	native	cd service
+DsShellOpen	libds	native	cd service
+DsStartCallback	libds	native	cd service
+DsStartReadySystem	libds	native	cd service
+DsStatus	libds	native	cd service
+DsSync	libds	native	cd service
+DsSystemStatus	libds	native	cd service
+ER_active	libds	native	cd service
+ER_clear	libds	native	cd service
+EnableEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+EnterCriticalSection	BIOS	native	bios service: takes the interrupt mask
+ExitCriticalSection	BIOS	native	bios service: releases the interrupt mask
+FlushCache	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+FntFlush	libgpu	native	renderer
+FntLoad	libgpu	native	renderer
+FntOpen	libgpu	native	renderer
+FntPrint	libgpu	native	renderer
+GPU_cw	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+GetDispEnv	libgpu	native	renderer
+GetDrawEnv	libgpu	native	renderer
+GetGraphDebug	libgpu	native	renderer
+GetIntrMask	libgpu	native	renderer
+GetODE	libgpu	native	renderer
+GetRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+GetVideoMode	libgpu	native	renderer
+HookEntryInt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+InitCARD	libmcrd	native	card service
+InitCARD2	libmcrd	native	card service
+InitHeap	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+InitPAD	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+InitPAD2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+InterruptCallback	libetc	native	vblank service
+LoadImage	libgpu	native	renderer
+LoadImage2	libgpu	native	renderer
+MDEC_in	game	native	movie service (MDEC)
+MDEC_in_sync	game	native	movie service (MDEC)
+MDEC_out	game	native	movie service (MDEC)
+MDEC_out_sync	game	native	movie service (MDEC)
+MDEC_reset	game	native	movie service (MDEC)
+MDEC_status	game	native	movie service (MDEC)
+MDEC_timeout	game	native	movie service (MDEC)
+MemCardAccept	libmcrd	native	card service
+MemCardCallback	libmcrd	native	card service
+MemCardClose	libmcrd	native	card service
+MemCardCreateFile	libmcrd	native	card service
+MemCardDeleteFile	libmcrd	native	card service
+MemCardEnd	libmcrd	native	card service
+MemCardExist	libmcrd	native	card service
+MemCardFormat	libmcrd	native	card service
+MemCardGetDirentry	libmcrd	native	card service
+MemCardOpen	libmcrd	native	card service
+MemCardReadData	libmcrd	native	card service
+MemCardReadFile	libmcrd	native	card service
+MemCardStart	libmcrd	native	card service
+MemCardStop	libmcrd	native	card service
+MemCardSync	libmcrd	native	card service
+MemCardWriteData	libmcrd	native	card service
+MemCardWriteFile	libmcrd	native	card service
+MoveImage	libgpu	native	renderer
+MoveImage2	libgpu	native	renderer
+OnOverlayLoaded	game	patch	resets the loaded overlay block from its image
+OpenEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+PAD_init	libpad	native	pad service
+PAD_init2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+PadGetState	libpad	native	pad service
+PadInitDirect	libpad	native	pad service
+PadSetAct	libpad	native	pad service
+PadStartCom	libpad	native	pad service
+PadStopCom	libpad	native	pad service
+PullCallbackFunc	libetc	native	vblank service
+PushCallbackFunc	libetc	native	vblank service
+PutDispEnv	libgpu	native	renderer
+PutDrawEnv	libgpu	native	renderer
+RCaddPolyF3	libgs	drop	register-argument helper of RCpolyF3A, part of its native body
+RCaddPolyF4	libgs	drop	register-argument helper of RCpolyF4A, part of its native body
+RCaddPolyFT3	libgs	drop	register-argument helper of RCpolyFT3A, part of its native body
+RCaddPolyFT4	libgs	drop	register-argument helper of RCpolyFT4A, part of its native body
+RCaddPolyG3	libgs	drop	register-argument helper of RCpolyG3A, part of its native body
+RCaddPolyG4	libgs	drop	register-argument helper of RCpolyG4A, part of its native body
+RCaddPolyGT3	libgs	drop	register-argument helper of RCpolyGT3A, part of its native body
+RCaddPolyGT4	libgs	drop	register-argument helper of RCpolyGT4A, part of its native body
+RCpolyF3	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyF3A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyF4	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyF4A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyFT3	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyFT3A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyFT4	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyFT4A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyG3	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyG3A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyG4	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyG4A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyGT3	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyGT3A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+RCpolyGT4	libgs	drop	no caller: GsTMDdiv* call the A entry
+RCpolyGT4A	libgs	exact	gte unit: GsTMDdiv* subdivision, vertices in t0-t3 and the packet pointer threaded through a0
+ReadInitPadFlag	libpad	native	pad service
+ResetCallback	libetc	native	vblank service
+ResetEntryInt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+ResetGraph	libgpu	native	renderer
+ResetRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+RestartCallback	libetc	native	vblank service
+ReturnFromException	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+SetDispMask	libgpu	native	renderer
+SetDumpFnt	libgpu	native	renderer
+SetGraphDebug	libgpu	native	renderer
+SetGraphQueue	libgpu	native	renderer
+SetIntrMask	libetc	native	vblank service
+SetRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+SetVideoMode	libgpu	native	renderer
+SpuClearReverbWorkArea	libspu	native	spu service
+SpuFree	libspu	native	spu service
+SpuGetCommonCDVolume	libspu	native	spu service
+SpuGetNoiseVoice	libspu	native	spu service
+SpuGetReverbVoice	libspu	native	spu service
+SpuGetVoiceEnvelope	libspu	native	spu service
+SpuInit	libspu	native	spu service
+SpuInitMalloc	libspu	native	spu service
+SpuIsTransferCompleted	libspu	native	spu service
+SpuMalloc	libspu	native	spu service
+SpuQuit	libspu	native	spu service
+SpuSetCommonAttr	libspu	native	spu service
+SpuSetCommonCDVolume	libspu	native	spu service
+SpuSetKey	libspu	native	spu service
+SpuSetNoiseClock	libspu	native	spu service
+SpuSetNoiseVoice	libspu	native	spu service
+SpuSetReverb	libspu	native	spu service
+SpuSetReverbModeParam	libspu	native	spu service
+SpuSetReverbVoice	libspu	native	spu service
+SpuSetTransferMode	libspu	native	spu service
+SpuSetTransferStartAddr	libspu	native	spu service
+SpuSetVoiceAttr	libspu	native	spu service
+SpuStart	libspu	native	spu service
+SpuWrite	libspu	native	spu service
+SpuWritePartly	libspu	native	spu service
+StCdInterrupt	libds	native	cd service (libcd and St* streaming)
+StCdInterrupt2	libds	native	cd service (libcd and St* streaming)
+StClearRing	libds	native	cd service (libcd and St* streaming)
+StFreeRing	libds	native	cd service (libcd and St* streaming)
+StGetBackloc	libds	native	cd service (libcd and St* streaming)
+StGetNext	libds	native	cd service (libcd and St* streaming)
+StSetChannel	libds	native	cd service (libcd and St* streaming)
+StSetMask	libds	native	cd service (libcd and St* streaming)
+StSetRing	libds	native	cd service (libcd and St* streaming)
+StSetStream	libds	native	cd service (libcd and St* streaming)
+StUnSetRing	libds	native	cd service (libcd and St* streaming)
+StartCARD	libmcrd	native	card service
+StartCARD2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StartPAD	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StartPAD2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StartRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StopCARD	libmcrd	native	card service
+StopCARD2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StopCallback	libetc	native	vblank service
+StopPAD	libds	native	cd service (libcd and St* streaming)
+StopRCnt	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+StoreImage	libgpu	native	renderer
+StoreImage2	libgpu	native	renderer
+SysDeqIntRP	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+SysEnqIntRP	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+TestEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+UserFuncComplete	libmcrd	native	card service
+UserFuncExecute	libmcrd	native	card service
+UserFuncInit	libmcrd	native	card service
+UserFuncOpen	libmcrd	native	card service
+VSync	libetc	native	vblank service
+VSyncCallback	libetc	native	vblank service
+VSyncCallbacks	libetc	native	vblank service
+WaitEvent	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_96_remove	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_ExitCard	libmcrd	native	card service
+_ExitCard_0	libmcrd	native	card service
+_GPU_ResetCallback	libgpu	native	renderer
+_InitGeom	libgte	exact	gte unit: resets the GTE control registers
+_IsVSync	libetc	native	vblank service
+_Pad1	libpad	native	pad service
+_SpuDataCallback	libspu	native	spu service
+_SpuGetAnyVoice	libspu	native	spu service
+_SpuInit	libspu	native	spu service
+_SpuIsInAllocateArea	libspu	native	spu service
+_SpuIsInAllocateArea_	libspu	native	spu service
+_SpuSetAnyVoice	libspu	native	spu service
+_SsInit	libsnd	patch	spu service: the only libsnd function that writes io registers
+_addque	libgpu	native	renderer
+_addque2	libgpu	native	renderer
+_bu_init	libmcrd	native	card service
+_card_clear	libmcrd	native	card service
+_card_close	libmcrd	native	card service
+_card_format2	libmcrd	native	card service
+_card_info	libmcrd	native	card service
+_card_load	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_card_open	libmcrd	native	card service
+_card_read	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_card_start	libmcrd	native	card service
+_card_stop	libmcrd	native	card service
+_card_write	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_chk_card_event	libmcrd	native	card service
+_chk_card_event_x	libmcrd	native	card service
+_clr	libgpu	native	renderer
+_clr_card_event	libgpu	native	renderer
+_cmp	libds	native	cd service
+_copy_memcard_patch	libmcrd	native	card service
+_ctl	libgpu	native	renderer
+_cwb	libgpu	native	renderer
+_cwc	libgpu	native	renderer
+_dirFailAuto	libmcrd	native	card service
+_drs	libgpu	native	renderer
+_dws	libgpu	native	renderer
+_exeque	libgpu	native	renderer
+_firstfile_patch_dev	libmcrd	native	card service
+_get_card_event	libmcrd	native	card service
+_get_card_event_x	libmcrd	native	card service
+_gpu_nop	libgpu	native	renderer
+_make_packet	libgpu	native	renderer
+_memcard_accept_proc	libmcrd	native	card service
+_memcard_conv_result	libmcrd	native	card service
+_memcard_create_entry	libmcrd	native	card service
+_memcard_exist_proc	libmcrd	native	card service
+_memcard_get_state	libmcrd	native	card service
+_memcard_make_path	libmcrd	native	card service
+_memcard_patch_ack_wait	libmcrd	native	card service
+_memcard_patch_sio_ack	libmcrd	native	card service
+_memcard_read_proc	libmcrd	native	card service
+_memcard_readfile_proc	libmcrd	native	card service
+_memcard_vsync	libmcrd	native	card service
+_memcard_write_proc	libmcrd	native	card service
+_memcard_writefile_proc	libmcrd	native	card service
+_new_card	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+_otc	libgpu	native	renderer
+_padBuildAct	libpad	native	pad service
+_padClrIntSio0	libpad	native	pad service
+_padCmdParaMode	libpad	native	pad service
+_padCmdQueryAct	libpad	native	pad service
+_padCmdQueryComb	libpad	native	pad service
+_padCmdQueryEnd	libpad	native	pad service
+_padCmdQueryMode	libpad	native	pad service
+_padCmdQueryModel	libpad	native	pad service
+_padGetActSize	libpad	native	pad service
+_padGetPortData	libpad	native	pad service
+_padGetSendByte	libpad	native	pad service
+_padInitDirPort	libpad	native	pad service
+_padInitSioMode	libpad	native	pad service
+_padIntPad	libpad	native	pad service
+_padIsReady	libpad	native	pad service
+_padIsVsync	libpad	native	pad service
+_padLoadActCmd	libpad	native	pad service
+_padLoadActInfo	libpad	native	pad service
+_padLoadActRecv	libpad	native	pad service
+_padNextCmd	libpad	native	pad service
+_padNextPort	libpad	native	pad service
+_padRecvAtLoadInfo	libpad	native	pad service
+_padRecvCmd	libpad	native	pad service
+_padRecvData	libpad	native	pad service
+_padResetPort	libpad	native	pad service
+_padRunSioStep	libpad	native	pad service
+_padSetCmd	libpad	native	pad service
+_padSioRW	libpad	native	pad service
+_padSioRW2	libpad	native	pad service
+_padSioRecvId	libpad	native	pad service
+_padSioRecvReady	libpad	native	pad service
+_padSioSelect	libpad	native	pad service
+_padSioSendCmd	libpad	native	pad service
+_padSioXferData	libpad	native	pad service
+_padSwapCmd	libpad	native	pad service
+_padWaitRxReady	libpad	native	pad service
+_param	libgpu	native	renderer
+_patch_card	libmcrd	native	card service
+_patch_card2	libmcrd	native	card service
+_patch_card2_code	libmcrd	native	card service
+_patch_card_code	libmcrd	native	card service
+_patch_card_nop	libmcrd	native	card service
+_putchar	host	native	debug output to the log
+_putchar_flash	host	native	debug output to the log
+_reset	libgpu	native	renderer
+_spu_FgetRXXa	libspu	native	spu service
+_spu_FiDMA	libspu	native	spu service
+_spu_Fr	libspu	native	spu service
+_spu_Fr_	libspu	native	spu service
+_spu_FsetDelayR	libspu	native	spu service
+_spu_FsetDelayW	libspu	native	spu service
+_spu_FsetPCR	libspu	native	spu service
+_spu_FsetRXX	libspu	native	spu service
+_spu_FsetRXXa	libspu	native	spu service
+_spu_Fw	libspu	native	spu service
+_spu_Fw1ts	libspu	native	spu service
+_spu_gcSPU	libspu	native	spu service
+_spu_getInTransfer	libspu	native	spu service
+_spu_init	libspu	native	spu service
+_spu_note2pitch	libspu	native	spu service
+_spu_pitch2note	libspu	native	spu service
+_spu_setInTransfer	libspu	native	spu service
+_spu_setReverbAttr	libspu	native	spu service
+_spu_t	libspu	native	spu service
+_spu_writeByIO	libspu	native	spu service
+_status	libgpu	native	renderer
+_sync	libgpu	native	renderer
+_version	libgpu	native	renderer
+chkRC2wait	libpad	native	pad service
+close	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+data_ready_callback	libds	native	cd service (libcd and St* streaming)
+dma_execute	libds	native	cd service (libcd and St* streaming)
+ds_read	libds	native	cd service
+erase	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+firstfile	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+firstfile2	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+funcEvSpError	libmcrd	native	card service
+funcEvSpErrorx	libmcrd	native	card service
+funcEvSpIOE	libmcrd	native	card service
+funcEvSpIOEx	libmcrd	native	card service
+funcEvSpNewcard	libmcrd	native	card service
+funcEvSpNewcardx	libmcrd	native	card service
+funcEvSpTimeout	libmcrd	native	card service
+funcEvSpTimeoutx	libmcrd	native	card service
+get_alarm	libgpu	native	renderer
+getintr	libetc	native	vblank service
+gpu_memset	libgpu	native	renderer
+gteExcHandler	libgte	native	gte unit: cop0 exception handler, unused without the GTE device
+hudSetInfoPanelLayout	game	patch	entries past the stack table (scnGetMode 0xFF, the dreams) have no PS1 value: the panel keeps its position and speed
+hudSetInfoPanelMode	game	patch	panels past the stack table of slide functions are ignored
+msgCloseTalk	game	patch	without a message task it reads the null task's work word, kernel RAM 80000034
+msgBoxSetText	game	patch	a box without text (handed back by a terminal save) reads kernel RAM from 0, takes the new text (bugs.tsv msgBoxTextNull)
+savCloseMsg	game	patch	without a message task it writes kernel RAM 8000003C, dropped
+evtPicSetRgb	game	patch	a picture task without work (BtUpdateTask after the event dropped its background): the PS1 writes kernel RAM 800000B0, dropped
+code_t_45sptn	game	patch	an empty picture slot reads through the null task, skipped
+code_t_46plwb	game	patch	an empty picture slot reads through the null task, skipped
+enmPicShake	game	patch	a picture task without work: the PS1 writes kernel RAM 800001B0-800001F6, dropped (bugs.tsv enmPicShakeNoWork); a null task reads kernel RAM 80000034, skipped (bugs.tsv enmPicShakeNoTask)
+winMenuInputProc	game	patch	a menu without an item list reads kernel RAM from address 0, measured (bugs.tsv winMenuItemsNull)
+bzero	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+memcpy	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+memmove	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+memset	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+strcat	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+strcpy	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+strncat	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+strncpy	libc	patch	writes check their range: a bad address aborts naming it instead of writing host memory
+init_ring_status	libds	native	cd service (libcd and St* streaming)
+longjmp	BIOS	native	host setjmp/longjmp on the guest stack
+lseek	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+mem2mem	libds	native	cd service (libcd and St* streaming)
+memclr	libetc	native	vblank service
+memclr_dma	libetc	native	vblank service
+memclr_vsync	libetc	native	vblank service
+nextfile	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+open	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+parcpy	libds	native	cd service
+printf	host	native	debug output to the log
+putchar	host	native	debug output to the log
+puts	host	native	debug output to the log
+read	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+rescpy	libds	native	cd service
+restartIntr	libetc	native	vblank service
+setIntr	libetc	native	vblank service
+setIntrDMA	libetc	native	vblank service
+setIntrVSync	libetc	native	vblank service
+setRC2wait	libpad	native	pad service
+set_alarm	libgpu	native	renderer
+setjmp	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+start	game	native	crt0: the composition root sets up memory and calls main
+startIntr	libetc	native	vblank service
+startIntrDMA	libetc	native	vblank service
+startIntrVSync	libetc	native	vblank service
+stopIntr	libetc	native	vblank service
+trapIntr	libetc	native	vblank service
+trapIntrDMA	libetc	native	vblank service
+trapIntrVSync	libetc	native	vblank service
+v_wait	libetc	native	vblank service
+write	BIOS	native	bios service: kernel calls, events, files, heap, root counters
+InitGame	game	patch	the heap is the PS1's fixed block, not derived from the overlay image size
+GameLoop	game	patch	ends after the configured frames so that main returns
+evtCmdIfRand	game	patch	a driver script gives the roll (driver_event_rand)
+ttlScreenLoadWait	game	patch	autosave: LOAD GAME of the AUTO row starts at the resume location
+ttlScreenInitTexts	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenPressStart	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenShowMenu	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenEnterMenu	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenEnterNewGame	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenNewGameMenu	game	patch	title menu: CONFIG and QUIT GAME rows
+ttlScreenMenu	game	patch	title menu: CONFIG and QUIT GAME rows
+bootSysMenuOpenWindow	game	patch	system menu: QUIT GAME row
+bootUpdateSysMenu	game	patch	system menu: QUIT GAME row
+movPlay	game	native	movie service: STR decode at the stream's rate, XA to the spu's CD input
+m2dDrawMap	game	patch	widescreen: the 2D map keeps inside the area and draws the columns past the 4:3 frame

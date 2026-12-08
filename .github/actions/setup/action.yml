@@ -1,0 +1,76 @@
+name: Set up build tools
+description: clang-23, .NET 11, SDL build packages, and tools/setup.cs with its outputs cached
+inputs:
+  cache-prefix:
+    description: Key prefix of the tools cache; each system needs its own, as setup.cs builds against its libraries
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install clang-23 and packages
+      shell: bash
+      run: |
+        set -euo pipefail
+        . /etc/os-release
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+        echo "deb http://apt.llvm.org/$VERSION_CODENAME/ llvm-toolchain-$VERSION_CODENAME-23 main" |
+          sudo tee /etc/apt/sources.list.d/llvm23.list
+        # 22.04 has neither GCC 14 (shadercross) nor a libstdc++ with the C++26 parts the port uses.
+        if [ "$VERSION_CODENAME" = jammy ]; then sudo add-apt-repository -y -n ppa:ubuntu-toolchain-r/test; fi
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          clang-23 lld-23 llvm-23-dev libclang-23-dev libclang-cpp23-dev libclang-rt-23-dev \
+          ninja-build zstd squashfs-tools gcc g++ gcc-14 g++-14 libstdc++-14-dev zlib1g-dev libcurl4-openssl-dev binutils git curl xz-utils pkg-config \
+          libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
+          libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libegl1-mesa-dev libdbus-1-dev \
+          libudev-dev libpipewire-0.3-dev libwayland-dev libdecor-0-dev libvulkan-dev
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.x
+        dotnet-quality: ga
+    - uses: actions/cache/restore@v5
+      id: cache
+      with:
+        path: |
+          tools/bin
+          tools/cmake
+          tools/sdl3
+          tools/sdl3-mingw
+          tools/llvm-mingw
+          tools/appimage-runtime
+          tools/shadercross
+          tools/sentry
+          tools/sentry-mingw
+          tools/freetype
+          tools/freetype-mingw
+          tools/rmlui
+          tools/rmlui-mingw
+          build/deps
+          ~/.nuget/packages
+        key: ${{ inputs.cache-prefix || format('tools-{0}', runner.os) }}-${{ hashFiles('tools/setup.cs', 'cmake/mingw.cmake', 'tools/Directory.Build.props') }}
+        restore-keys: ${{ inputs.cache-prefix || format('tools-{0}', runner.os) }}-
+    - name: tools/setup.cs
+      shell: bash
+      run: dotnet tools/setup.cs
+    # Saved here, before the job's later steps can fail. Not after a failed setup.cs: a cache under the exact key is
+    # never saved again, so its missing parts would be rebuilt on every run.
+    - uses: actions/cache/save@v5
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        path: |
+          tools/bin
+          tools/cmake
+          tools/sdl3
+          tools/sdl3-mingw
+          tools/llvm-mingw
+          tools/appimage-runtime
+          tools/shadercross
+          tools/sentry
+          tools/sentry-mingw
+          tools/freetype
+          tools/freetype-mingw
+          tools/rmlui
+          tools/rmlui-mingw
+          build/deps
+          ~/.nuget/packages
+        key: ${{ inputs.cache-prefix || format('tools-{0}', runner.os) }}-${{ hashFiles('tools/setup.cs', 'cmake/mingw.cmake', 'tools/Directory.Build.props') }}

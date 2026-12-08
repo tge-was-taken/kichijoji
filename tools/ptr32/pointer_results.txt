@@ -1,0 +1,2 @@
+# Function pointer types whose 32-bit pointer result ptr32_mark accepts at an indirect call.
+# Every callee must be game code.

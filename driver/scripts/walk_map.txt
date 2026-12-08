@@ -1,0 +1,16 @@
+# 2D map walking (movement speed check). From the home entrance (50, 8): two squares south, two back north running
+# (Cross), eleven south to (50, 19), east into the wall after (52, 19) (the walk ends at the budget), then west until
+# the event at (47, 19) starts.
+pace on
+movie skip
+frames 60
+map2d 0
+frames 200
+walk down 2
+walk up+cross 2
+walk down 11
+frames 60
+walk right 3
+frames 200
+walk left 6
+exit

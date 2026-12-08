@@ -1,0 +1,17 @@
+Kichijoji: a native PC port of SMT1 (PlayStation 1)
+
+Own code and documents: CC0-1.0 (LICENSES/CC0-1.0.txt).
+
+src/spu.cpp: GPL-2.0-or-later (LICENSES/GPL-2.0-or-later.txt), because its Gaussian, noise and ADSR
+tables derive from PCSX-Redux. The program as a whole is GPL-2.0-or-later while it includes spu.cpp.
+
+src/shaders/crt/: Real CRT Phosphor by gunkun, non-commercial use with credit
+(LICENSES/LicenseRef-RealCRTPhosphor.txt, src/shaders/crt/LICENSE.txt).
+
+Game code and data are not licensed by this project and belong to their copyright holder
+(LICENSES/LicenseRef-Game.txt): translated or decompiled game functions, driver/redux/syms_smt1.txt,
+include/smt1_addrs.h, src/enpatch.tsv. Tables, headers and scripts written for the port that name game functions,
+addresses or structure layouts (src/*.tsv other than enpatch.tsv, driver/game.h, include/game.h, driver/scripts/,
+tests/replay-baseline.tsv, tests/ptr32_game.c) are own work under CC0-1.0.
+
+Third-party components are listed in NOTICE.

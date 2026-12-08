@@ -1,0 +1,19 @@
+<rml>
+<head>
+    <link type="text/rcss" href="screen.rcss"/>
+    <style>
+        .box { height: 368px; }
+        #folder { color: #00a5ce; white-space: pre; overflow: hidden; }
+        #entries { height: 264px; overflow-y: auto; }
+        .folder { color: #b5b5b5; }
+        .help { display: none; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1 id="title"/>
+    <p id="folder"/>
+    <div id="entries" class="rows"/>
+</div>
+</body>
+</rml>

@@ -1,0 +1,9 @@
+# Party: demons 0 1 2 in slots 0-2, the hero joins behind them; then a random encounter in the dungeon corridor.
+# Facing east: with the walk-in arrival (entry 0) north is one step to a wall, so holding up finds no encounter.
+pace on
+tag boot
+frames 300
+location 1 8 61 5 2
+battle 0 1 2
+wait 300
+exit

@@ -1,0 +1,22 @@
+# A save written at the terminal on map 11: the terminal's next message compares with the text the save cleared
+# (msgBoxTextNull).
+pace on
+movie skip
+frames 300
+hold start 1
+wait 45
+hold start 1
+wait 31
+frames 600
+field 1 11 38 24 2
+walk up 2
+wait 80
+hold circle 1
+wait 40
+hold down 1
+wait 10
+hold circle 1
+wait 30
+keys circle*60
+wait 60
+exit

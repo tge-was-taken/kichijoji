@@ -1,0 +1,14 @@
+# Rooms sweep of Old Police Dept B1 (map 12): a chest trap hits the party at frame 4802 and its message formats
+# through a pointer nothing sets (dngChestTextNull).
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+level 50
+money 999999 99999
+frames 5200
+rooms 12
+wait 4
+exit

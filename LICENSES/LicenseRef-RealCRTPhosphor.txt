@@ -1,0 +1,4 @@
+Real CRT Phosphor terms of use
+
+See src/shaders/crt/LICENSE.txt (English) and src/shaders/crt/LICENSE_KR.txt (Korean): free for
+non-commercial use, modification and redistribution with credit; commercial use needs the author's permission.

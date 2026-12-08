@@ -1,0 +1,17 @@
+# Dungeon walking (movement speed check). Map 8 from (61, 5) facing north: a turn, a step through the door to
+# (62, 5), a turn, five steps south and a bump against the wall at (62, 10), a turn around, four Square steps north
+# to (62, 6), a Square turn west, then the step onto (61, 6), whose event ends the last walk.
+pace on
+movie skip
+frames 60
+field 1 8 61 5 0
+frames 200
+walk right 1
+walk up 1
+walk right 1
+walk up 6
+walk down 1
+walk up+square 4
+walk left+square 1
+walk up 2
+exit

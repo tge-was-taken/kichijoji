@@ -1,0 +1,14 @@
+# Difficulty: encounters allowed with the count at 0, then a walk through the door to (62, 5) and back and forth along
+# the corridor to (62, 10) until an encounter starts. The hero joins as in play; the encounter is fought out.
+pace on
+movie skip
+frames 60
+field 1 8 61 5 0
+party
+encount 0
+frames 6000
+walk right 1
+walk up 1
+walk right 1
+patrol 400
+exit

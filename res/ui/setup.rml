@@ -1,0 +1,25 @@
+<rml>
+<head>
+    <link type="text/rcss" href="screen.rcss"/>
+    <style>
+        #image { nav-up: #quit; }
+        #quit { nav-down: #image; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1 id="title"/>
+    <p id="intro"/>
+    <div class="rows">
+        <div id="image" class="row"><span id="image-label" class="label"/><span id="image-value" class="value"/></div>
+        <div id="patch" class="row"><span id="patch-label" class="label"/><span id="patch-value" class="value"/></div>
+        <div id="start" class="row"/>
+        <div id="quit" class="row"/>
+    </div>
+</div>
+<div class="help">
+    <p id="message" class="message"/>
+    <p id="hints" class="hints"/>
+</div>
+</body>
+</rml>

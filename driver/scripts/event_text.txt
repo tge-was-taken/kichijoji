@@ -1,0 +1,9 @@
+# An event with seven messages run to its end (text speed check): event file 20 procedure 84 shows a picture and
+# messages 142-148, each waiting for a button, closes the window and ends. Circle every 20 frames.
+pace on
+tag boot
+frames 3000
+location 1 8 61 5 0
+press circle 20
+event 20 84
+exit

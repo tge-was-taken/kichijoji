@@ -1,0 +1,9 @@
+# Difficulty, expert: the hero and a demon (the hero alone loses to the area-level enemies) against a random
+# encounter in the dungeon corridor; every enemy action is an attack, and the party wins (EXP and macca paid).
+pace on
+tag boot
+frames 300
+location 1 8 61 5 2
+enemyact 0
+battle 5
+exit

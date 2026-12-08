@@ -1,0 +1,26 @@
+# saveload sweep (id @ID@) on the run's own card, which does not exist yet: LOAD GAME and CONTINUE with no file, a save
+# that formats the card, a save over file 1, the system menu's LOAD of file 1, its QUIT (the suspend save) answered
+# yes and CONTINUE, then LOAD GAME of file 1. A field item after each save closes the field menu the save's last
+# circle opens (the save point's event would hold the field).
+pace on
+movie skip
+tag boot
+frames 300
+title
+load
+load continue
+field 1 8 61 5 0
+save
+field 1 8 61 5 0
+save
+field 1 8 61 5 0
+load 1
+keys start none*4 circle none*4 circle none*4
+press circle 8
+waitovl 7 3000
+press none 0
+title
+load continue
+title
+load 1
+exit

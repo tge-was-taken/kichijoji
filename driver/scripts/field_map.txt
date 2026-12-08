@@ -1,0 +1,6 @@
+# 2D map 0 (Shinjuku) at (22, 83), a target of event command 36.
+pace on
+tag boot
+frames 900
+field 0 0 22 83 0
+exit

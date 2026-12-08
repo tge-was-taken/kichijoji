@@ -1,0 +1,9 @@
+# The antique shop (event 12:0) at the dungeon corridor, circle every 60 frames: its picture covers the 3D (widescreen check).
+pace on
+movie skip
+tag boot
+frames 700
+location 1 8 61 5 0
+press circle 60
+event 12 0
+exit

@@ -1,0 +1,12 @@
+# sysmenu sweep: system menu row @ID@, each answer, and the config pages (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+keys start none*4 down*@ID@ none circle none*4 down none circle none*4
+keys down*20 up*20 right*4 left*4 r1 down*20 up*20 right*4 left*4 r1 down*20 up*20 r1 down*20 up*20
+keys l1*4 cross*4 none*8 start none*4 down*@ID@ none circle none*4 circle none*30
+wait 60
+exit

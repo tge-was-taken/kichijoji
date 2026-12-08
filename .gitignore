@@ -1,0 +1,16 @@
+/build/
+/tools/bin/
+/tools/cmake/
+/tools/shadercross/
+/tools/llvm-mingw/
+/tools/sdl3/
+/tools/sdl3-mingw/
+/driver/redux/build/
+/driver/port/build/
+/tools/sentry/
+/tools/sentry-mingw/
+/tools/freetype/
+/tools/freetype-mingw/
+/tools/rmlui/
+/tools/rmlui-mingw/
+/tools/appimage-runtime/

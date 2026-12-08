@@ -1,0 +1,25 @@
+<rml>
+<head>
+    <link type="text/rcss" href="screen.rcss"/>
+    <style>
+        #auto-update { nav-up: #continue; }
+        #continue { nav-down: #auto-update; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1 id="title"/>
+    <p id="intro"/>
+    <div class="rows">
+        <div id="auto-update" class="row"><span id="auto-update-label" class="switch"/><span id="auto-update-value" class="value"/></div>
+        <p id="auto-update-about" class="about"/>
+        <div id="crash-reports" class="row"><span id="crash-reports-label" class="switch"/><span id="crash-reports-value" class="value"/></div>
+        <p id="crash-reports-about" class="about"/>
+        <div id="continue" class="row"/>
+    </div>
+</div>
+<div class="help">
+    <p id="hints" class="hints"/>
+</div>
+</body>
+</rml>

@@ -1,0 +1,15 @@
+# The hero alone loses the encounter a patrol meets (game over), then an event with a battle starts: it waits for the
+# title and runs in a new game. Started during the return to the title, its battle had no living party member.
+pace on
+movie skip
+frames 60
+field 1 8 61 5 0
+party
+encount 0
+frames 6000
+walk right 1
+walk up 1
+walk right 1
+patrol 400
+event 13 28
+exit

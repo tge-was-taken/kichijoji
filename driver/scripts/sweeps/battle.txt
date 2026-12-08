@@ -1,0 +1,13 @@
+# battle sweep: a random encounter in which the hero takes command row @ID@ every round (0 sword, 1 gun, 2 comp, 3 item,
+# 4 defend, 5 escape), with demons 0 1 2; at the budget the hero fights with the sword (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 300
+location 1 8 61 5 2
+money 999999 99999
+bag 9
+frames 3000
+cmd @ID@ 0 1 2
+wait 300
+exit

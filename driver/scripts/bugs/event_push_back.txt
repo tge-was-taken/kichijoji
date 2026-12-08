@@ -1,0 +1,11 @@
+# Soak seed 410: event 9 65 runs at its step square 1 19 40 63, a push back square, facing north. When it ends the
+# game puts the player on the square behind him, off the map at 40 64, and the view build writes past dngWork.
+pace on
+movie skip
+frames 60
+location 1 19 40 63 0
+event 9 65
+wait 120
+savestate
+wait 60
+exit

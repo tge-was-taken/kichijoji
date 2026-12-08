@@ -1,0 +1,17 @@
+# A warp while the camp is open: the camp outlives the scene change and its windows ran beside the new field's
+# (soak null read at 0000017A, seed 409; here Camp_Proc reads its freed menu). The warp now backs out of the camp
+# first, so circle opens it again.
+pace on
+movie skip
+frames 60
+warp 0
+party 10 20 30
+wait 30
+keys circle none*10
+wait 30
+frames 120
+warp 2
+wait 30
+keys circle none*20 cross none*20
+wait 30
+exit

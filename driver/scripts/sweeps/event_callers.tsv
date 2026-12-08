@@ -1,0 +1,153 @@
+id	reason	target
+0:3	called from 0:1 (2F): needs its picture slots and returns (30) to it
+1:48	joins a demon (5E 38) after its caller's COMP stock room check (5E 9): a full stock writes record -1
+1:63	needs its caller's enemy (4F) and enemy picture (54): without a picture the battle fades the dungeon light
+1:64	waits on or resumes the battle its caller starts (55)
+3:40	waits on or resumes the battle its caller starts (55)
+3:42	waits on or resumes the battle its caller starts (55)
+3:44	waits on or resumes the battle its caller starts (55)
+4:32	needs its caller's picture slots
+4:33	needs its caller's picture slots
+4:34	waits on or resumes the battle its caller starts (55)
+5:3	its demon check (5E 6B) and Waruo fusion (5E 64) need bit 226, partners (58) and a COMP stock demon	F8
+7:0	called only from 16:105 (62 7 0); its area picture needs the 2D map
+7:4	needs its caller's picture slots
+8:29	the ending typed text needs 8:28's letterbox (7C 1), which hides the HUD (bugs.tsv evtTypeDrawModeUnreserved)
+8:30	as 8:29
+8:31	as 8:29
+8:32	as 8:29
+9:100	starts a battle (55) with the enemy (4F) its caller sets
+9:101	waits on or resumes the battle its caller starts (55)
+9:111	starts a battle (55) with the enemy (4F) its caller sets
+9:112	waits on or resumes the battle its caller starts (55)
+9:122	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+9:123	waits on or resumes the battle its caller starts (55)
+9:135	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+9:136	waits on or resumes the battle its caller starts (55)
+9:154	starts a battle (55) with the enemy (4F) its caller sets
+9:155	waits on or resumes the battle its caller starts (55)
+9:167	starts a battle (55) with the enemy (4F) its caller sets
+9:168	waits on or resumes the battle its caller starts (55)
+9:180	starts a battle (55) with the enemy (4F) its caller sets
+9:181	waits on or resumes the battle its caller starts (55)
+9:197	starts a battle (55) with the enemy (4F) its caller sets
+9:198	waits on or resumes the battle its caller starts (55)
+9:201	needs its caller's picture slots
+9:205	starts a battle (55) with the enemy (4F) its caller sets
+9:206	waits on or resumes the battle its caller starts (55)
+9:222	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+9:223	waits on or resumes the battle its caller starts (55)
+9:237	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+9:238	waits on or resumes the battle its caller starts (55)
+10:5	as 21:45
+10:6	waits on or resumes the battle its caller starts (55)
+10:10	waits on or resumes the battle its caller starts (55)
+11:43	waits on or resumes the battle its caller starts (55)
+11:90	starts a battle (55) with the enemy (4F) its caller sets
+11:91	waits on or resumes the battle its caller starts (55)
+11:103	starts a battle (55) with the enemy (4F) its caller sets
+11:104	waits on or resumes the battle its caller starts (55)
+11:124	called from 11:48 (2F) and returns (30) to it: alone its return pops a stale pc
+11:126	joins a demon (5E 38) after its caller's COMP stock room check (5E 9): a full stock writes record -1
+11:127	as 11:126
+11:128	as 11:126
+11:130	as 11:126
+13:10	starts a battle (55) with the enemy (4F) its caller sets
+13:11	waits on or resumes the battle its caller starts (55)
+13:29	starts a battle (55) with the enemy (4F) its caller sets
+13:30	waits on or resumes the battle its caller starts (55)
+13:32	waits on or resumes the battle its caller starts (55)
+13:45	fuses the three Seraphim (5E 63): each of Gabriel, Raphael, Uriel checked in the COMP stock (5E 8)	41A
+14:24	needs its caller's picture slots
+14:25	waits on or resumes the battle its caller starts (55)
+15:8	waits on or resumes the battle its caller starts (55)
+15:10	waits on or resumes the battle its caller starts (55)
+15:12	waits on or resumes the battle its caller starts (55)
+15:22	needs its caller's picture slots
+15:24	needs its caller's picture slots
+15:26	needs its caller's picture slots
+16:38	waits on or resumes the battle its caller starts (55)
+16:63	falls through from 62, which loads the picture slots its window's outcome (64, 65) moves
+16:65	needs its caller's picture slots
+16:100	needs its caller's picture slots
+16:101	needs its caller's picture slots
+16:102	starts a battle (55) with the enemy (4F) its caller sets
+16:103	waits on or resumes the battle its caller starts (55)
+16:110	needs its caller's picture slots
+18:30	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+18:31	waits on or resumes the battle its caller starts (55)
+18:32	waits on or resumes the battle its caller starts (55)
+18:35	needs its caller's picture slots
+18:36	needs its caller's picture slots
+18:41	needs its caller's picture slots
+18:42	waits on or resumes the battle its caller starts (55)
+18:51	needs its caller's picture slots
+18:52	needs its caller's picture slots
+19:7	needs its caller's picture slots
+19:28	as 21:45
+19:29	waits on or resumes the battle its caller starts (55)
+19:63	starts a battle (55) with the enemy (4F) its caller sets
+19:64	waits on or resumes the battle its caller starts (55)
+20:111	needs its caller's picture slots
+20:115	starts a battle (55) with the enemy (4F) its caller sets
+20:116	waits on or resumes the battle its caller starts (55)
+20:125	needs its caller's picture slots
+21:18	starts a battle (55) with the enemy (4F) its caller sets
+21:19	waits on or resumes the battle its caller starts (55)
+21:45	the step at Shinagawa 4F (92, 24) starts it, and it starts its own battle (55 1,47): the hero alone dies in its first round
+21:46	waits on or resumes the battle its caller starts (55)
+21:48	waits on or resumes the battle its caller starts (55)
+21:50	waits on or resumes the battle its caller starts (55)
+22:6	waits on or resumes the battle its caller starts (55)
+22:13	as 21:45
+22:14	waits on or resumes the battle its caller starts (55)
+22:16	waits on or resumes the battle its caller starts (55)
+22:18	waits on or resumes the battle its caller starts (55)
+22:20	waits on or resumes the battle its caller starts (55)
+22:24	as 21:45
+22:25	waits on or resumes the battle its caller starts (55)
+22:27	as 21:45
+22:28	waits on or resumes the battle its caller starts (55)
+22:52	starts a battle (55) with the enemy (4F) its caller sets
+22:53	waits on or resumes the battle its caller starts (55)
+23:3	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+23:7	starts a battle (55) with the enemy (4F) its caller sets
+23:8	waits on or resumes the battle its caller starts (55)
+23:9	needs its caller's picture slots
+23:10	needs its caller's picture slots
+23:19	needs its caller's enemy (4F): with no enemy the battle acts as character -1
+23:23	starts a battle (55 1,25) with 23:18's enemy (4F 24,1) and picture (5E 28), reached through 23:19's alignment check (5E 5)
+23:24	waits on or resumes the battle its caller starts (55)
+23:25	needs its caller's picture slots
+23:26	needs its caller's picture slots
+23:39	starts a battle (55) with the enemy (4F) its caller sets
+23:40	waits on or resumes the battle its caller starts (55)
+23:41	needs its caller's picture slots
+23:42	needs its caller's picture slots
+23:55	starts a battle (55) with the enemy (4F) its caller sets
+23:56	waits on or resumes the battle its caller starts (55)
+23:57	needs its caller's picture slots
+23:58	needs its caller's picture slots
+23:85	called from 23:0, 23:16, 23:32, 23:48, 23:74 (2F): returns (30) to its caller
+26:18	starts a battle (55) with the enemy (4F) its caller sets
+26:19	waits on or resumes the battle its caller starts (55)
+26:27	needs its caller's picture slots
+26:35	starts a battle (55) with the enemy (4F) its caller sets
+26:36	waits on or resumes the battle its caller starts (55)
+27:20	waits on or resumes the battle its caller starts (55)
+27:45	as 21:45
+27:46	waits on or resumes the battle its caller starts (55)
+27:49	as 21:45
+27:50	waits on or resumes the battle its caller starts (55)
+27:58	as 21:45
+27:59	waits on or resumes the battle its caller starts (55)
+27:61	waits on or resumes the battle its caller starts (55)
+27:63	waits on or resumes the battle its caller starts (55)
+29:10	as 21:45
+29:11	waits on or resumes the battle its caller starts (55)
+29:35	as 21:45
+29:36	waits on or resumes the battle its caller starts (55)
+29:38	waits on or resumes the battle its caller starts (55)
+29:40	waits on or resumes the battle its caller starts (55)
+30:14	starts a battle (55) with the enemy (4F) its caller sets
+30:15	waits on or resumes the battle its caller starts (55)

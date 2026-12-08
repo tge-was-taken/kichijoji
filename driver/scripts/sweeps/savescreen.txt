@@ -1,0 +1,60 @@
+# savescreen sweep (id @ID@) on the run's own card: the save screens' prompts answered other than yes (saveanswers).
+# Saves: format refused, format then square, cross, file 1 then no to continue (to the title), file 1 refused then
+# taken. QUIT refused, then the suspend save; CONTINUE refused; LOAD GAME cross, square, file 1 refused then taken;
+# QUIT refused at the suspend file's overwrite; the system menu's LOAD cross, square, file 1.
+pace on
+movie skip
+tag boot
+frames 300
+title
+field 1 8 61 5 0
+saveanswers n
+save
+field 1 8 61 5 0
+saveanswers ys
+save
+field 1 8 61 5 0
+saveanswers x
+save
+field 1 8 61 5 0
+saveanswers 1n
+save
+title
+field 1 8 61 5 0
+saveanswers 1n1yy
+save
+field 1 8 61 5 0
+saveanswers n
+keys start none*4 circle none*60 cross none*8
+field 1 8 61 5 0
+saveanswers y
+keys start none*4 circle none*4
+press circle 8
+waitovl 7 3000
+press none 0
+title
+saveanswers n
+load continue
+title
+saveanswers x
+load 1
+title
+saveanswers s
+load 1
+title
+saveanswers 1n1y
+load 1
+field 1 8 61 5 0
+saveanswers yn
+keys start none*4 circle none*60 cross none*8
+field 1 8 61 5 0
+saveanswers x
+load 1
+field 1 8 61 5 0
+saveanswers s
+load 1
+field 1 8 61 5 0
+saveanswers 1y
+load 1
+field 1 8 61 5 0
+exit

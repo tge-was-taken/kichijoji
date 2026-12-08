@@ -1,0 +1,11 @@
+# At 16:9 the corridor of map 19 at (26, 56) facing north sorts more packets than gfxPacketArea holds, then the
+# battle 70 218 40 runs there.
+pace on
+movie skip
+tag boot
+frames 300
+location 1 19 26 56 0
+frames 600
+battle 70 218 40
+wait 300
+exit

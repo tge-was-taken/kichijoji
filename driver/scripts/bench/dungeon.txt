@@ -1,0 +1,17 @@
+# Benchmark: 3D dungeon walking (walk_dungeon.txt from the measure tag on).
+pace on
+movie skip
+frames 60
+field 1 8 61 5 0
+frames 200
+tag measure
+walk right 1
+walk up 1
+walk right 1
+walk up 6
+walk down 1
+walk up+square 4
+walk left+square 1
+walk up 2
+wait 200
+exit

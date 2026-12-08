@@ -1,0 +1,57 @@
+/* The port's own screens in the colours of the game's message window and CONFIG screen, at 2x the game's pixels:
+   Terminus 8x16, one row of 16 pixels per line. */
+body {
+    width: 640px;
+    height: 400px;
+    background-color: #081010;
+    font-family: terminus;
+    font-size: 16px;
+    line-height: 16px;
+    color: #b5b5b5;
+    font-effect: shadow(1px 1px #181818);
+}
+div, p, h1 { display: block; }
+.box, .help {
+    position: absolute;
+    left: 16px;
+    width: 608px;
+    box-sizing: border-box;
+    border-width: 2px;
+    border-color: #6b7373 #101818 #101818 #6b7373;
+    decorator: vertical-gradient(#4a5252 #212929);
+}
+.box { top: 16px; height: 280px; padding: 8px; }
+.help { top: 304px; height: 80px; padding: 6px 8px; }
+h1 {
+    margin-bottom: 12px;
+    padding: 1px 6px;
+    border-width: 1px 0;
+    border-color: #6b7373 #101818;
+    decorator: vertical-gradient(#4a5252 #213131);
+    color: #b58439;
+    text-align: center;
+}
+.message { color: #b58439; height: 32px; }
+.hints { position: absolute; left: 8px; bottom: 8px; white-space: pre; }
+.rows { margin-top: 12px; }
+.row {
+    margin-bottom: 2px;
+    padding: 1px 6px;
+    border-width: 1px 0;
+    border-color: #636b6b #081818;
+    background-color: #212929;
+    tab-index: auto;
+    focus: auto;
+    nav: auto;
+}
+.row:focus {
+    color: #b58439;
+    border-color: #6b7373 #101818;
+    decorator: vertical-gradient(#4a5252 #293131);
+}
+body.busy .row:focus { color: #b5b5b5; border-color: #636b6b #081818; decorator: none; }
+.value { color: #00a5ce; }
+.unset { color: #6b7373; }
+.label { display: inline-block; width: 128px; }
+.switch { display: inline-block; width: 160px; }
+.about { margin: 2px 0 8px 16px; }

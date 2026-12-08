@@ -1,0 +1,18 @@
+name: Fetch assets
+description: Checks out the private asset repository and unpacks it to $RUNNER_TEMP/assets
+inputs:
+  ssh-key:
+    description: Private key of the read-only deploy key on the assets repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check out the asset archives
+      uses: actions/checkout@v4
+      with:
+        repository: tge-was-taken/smt1-port-assets
+        ssh-key: ${{ inputs.ssh-key }}
+        path: .asset-archives
+    - name: Unpack
+      shell: bash
+      run: tools/bin/pack_assets unpack .asset-archives/files "$RUNNER_TEMP/assets"

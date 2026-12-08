@@ -1,0 +1,20 @@
+# camp sweep: field menu tab @1@ row @2@ with a party, a full COMP, every item, money and the COMP bits (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+stock 31 242
+bag 9
+money 999999 99999
+level 50
+bit 0
+bit 1
+bit 2
+keys circle none*4 right*@1@ none circle none*4 down*@2@ none circle none*4
+keys down*40 up*40 r1*4 l1*4 right*4 left*4 circle none*2 circle none*2 circle none*2
+keys cross none down circle none*2 circle none*2 circle none*2 cross none square none triangle none
+keys down*3 circle none*2 circle none*2 cross*4 none*4 cross*4
+wait 30
+exit

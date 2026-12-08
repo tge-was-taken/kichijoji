@@ -1,0 +1,5 @@
+pace on
+tag boot
+frames 1200
+newgame
+exit

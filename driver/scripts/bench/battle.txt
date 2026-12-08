@@ -1,0 +1,8 @@
+# Benchmark: a battle from its start to its end (the driver fights it).
+pace on
+movie skip
+frames 300
+location 1 8 61 5 2
+tag measure
+battle 0 1 2
+exit

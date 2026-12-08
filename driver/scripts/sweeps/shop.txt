@@ -1,0 +1,37 @@
+# shop sweep: event file @1@ procedure @2@ (a shop, op 59), visited twice. First the hero alone with no macca, no
+# items and no equipment tries each row and SELL (nothing to sell). Then with @3@ macca and 99 of item @4@ (the
+# shop's first row) the hero and partner 2 (both in his starting equipment, the hero with a cursed sword) buy one of
+# each row and sell a use item, a worn helmet with a spare (pick the holder), both worn armors, both cursed swords
+# and more items than the money cap lets the player sell (the 99 of the first row) (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party
+equip 0 0 -1
+equip 0 1 -1
+equip 0 2 -1
+equip 0 3 -1
+equip 0 4 -1
+equip 0 5 -1
+equip 0 6 -1
+money 0 0
+frames 6000
+press circle 8
+shop
+event @1@ @2@
+wait 4
+join 2
+level 30
+money @3@ 0
+give @4@ 99
+give 176 5
+give 96 1
+give 22 1
+equip 0 0 22
+frames 12000
+shop 176 1 96 2 120 2 22 2 @4@ 99
+event @1@ @2@
+wait 4
+exit

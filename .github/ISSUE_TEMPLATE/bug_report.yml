@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in the port is broken or differs from the PlayStation 1 game
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown on the title screen, bottom corner (also in the first lines of kichijoji.log).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, "Linux (AppImage)", "Linux (other)"]
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      placeholder: "NVIDIA RTX 3060, driver 560.94"
+    validations:
+      required: true
+  - type: dropdown
+    id: preset
+    attributes:
+      label: Preset
+      description: GAMEPLAY page of the CONFIG menu. Pick "Changed" if you edited settings after choosing one.
+      options: [vanilla+, original, Changed]
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Disc language
+      options: [Japanese, English (patched)]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Where in the game, what you did. If it only happens sometimes, say how often.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Log and save state
+      description: |
+        Drag kichijoji.log into this box. It is in the logs folder next to the game on Windows and in the Linux
+        archive, and in ~/.local/state/kichijoji/logs in the AppImage (kichijoji.log is the latest run, kichijoji.1.log the one
+        before). If the bug is reproducible from a save state, attach the state file from the saves folder too (zip it first).
+        Logs have home paths and user names removed.
+    validations:
+      required: true

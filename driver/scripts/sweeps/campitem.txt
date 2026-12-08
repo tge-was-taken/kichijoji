@@ -1,0 +1,18 @@
+# campitem sweep: the camp's ITEM tab uses item @ID@ on a member in the state it needs, with the camp sweep's party
+# (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 10 20 30
+stock 31 242
+bag 9
+money 999999 99999
+level 50
+bit 0
+bit 1
+bit 2
+frames 1800
+campitem @ID@
+exit

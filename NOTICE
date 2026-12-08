@@ -1,0 +1,47 @@
+Third-party components
+
+Shipped or linked
+- SDL3 3.4.16: zlib license (LICENSES/SDL3-LICENSE.txt). Linked statically into the program.
+- toml++ 3.4.0: MIT (LICENSES/tomlplusplus-LICENSE.txt). Header-only, compiled into the program.
+- CRT screen filter (src/shaders/crt): Real CRT Phosphor v1.4.3 by gunkun, non-commercial terms
+  (LICENSES/LicenseRef-RealCRTPhosphor.txt). Commercial redistribution needs the author's permission.
+- XZ Embedded (third_party/xz-embedded): 0BSD (LICENSES/xz-embedded-LICENSE.txt). Decodes the English patch's
+  LZMA sections. Compiled into the program.
+- Terminus (TTF) 4.49.3 (res/fonts/TerminusTTF-4.49.3.ttf, unmodified, embedded in the program): SIL OFL 1.1
+  (LICENSES/Terminus-TTF-OFL.txt). The font of the setup and online screens.
+- RmlUi 6.3: MIT (LICENSES/RmlUi-LICENSE.txt), with robin_hood and itlib (MIT, LICENSES/RmlUi-containers-LICENSE.txt).
+  Lays out and draws the setup and online screens. Linked statically into the program.
+- FreeType 2.15.0: FreeType License (LICENSES/FreeType-FTL.txt) or GPL-2.0-or-later (LICENSES/GPL-2.0-or-later.txt),
+  with its BDF and PCF drivers under X11-style terms (LICENSES/FreeType-bdf-pcf-LICENSE.txt). Portions of this
+  software are copyright (C) The FreeType Project (https://freetype.org). All rights reserved. Linked statically
+  into the program for RmlUi's font engine.
+- PCSX-Redux SPU tables (src/spu.cpp): GPL-2.0-or-later (LICENSES/GPL-2.0-or-later.txt).
+- Monocypher 4.0.3 (third_party/monocypher): BSD-2-Clause or CC0-1.0 (LICENSES/Monocypher-LICENSE.txt). Checks
+  the signature of the self update's release.json. Compiled into the program.
+- libchdr (third_party/libchdr): BSD-3-Clause (LICENSES/libchdr-LICENSE.txt). Reads .chd disc images. With the
+  code it bundles: miniz 3.1.2 (MIT, LICENSES/miniz-LICENSE.txt, also reads .zip), zstd (BSD-3-Clause,
+  LICENSES/zstd-LICENSE.txt), dr_flac (public domain or MIT-0, LICENSES/dr_flac-LICENSE.txt) and an LZMA decoder
+  from the LZMA SDK. Compiled into the program.
+- LZMA SDK 26.02 (third_party/lzma-sdk): public domain (LICENSES/lzma-sdk-LICENSE.txt). Reads .7z archives.
+  Compiled into the program.
+- Public releases only (crash reports, sent when the player allows it):
+  - sentry-native 0.17.7: MIT (LICENSES/sentry-native-LICENSE.txt). Linked statically into the program, with
+    jsmn (MIT, LICENSES/jsmn-LICENSE.txt), stb_sprintf (MIT or public domain, LICENSES/stb_sprintf-LICENSE.txt)
+    and MPack (MIT, LICENSES/mpack-LICENSE.txt).
+  - Crashpad (sentry-native's fork): Apache-2.0 (LICENSES/crashpad-LICENSE.txt). Its client is linked into the
+    program; crashpad_handler ships beside it. With mini_chromium (BSD-3-Clause, LICENSES/mini_chromium-LICENSE.txt,
+    its ICU UTF code LICENSES/mini_chromium-icu-LICENSE.txt), zlib (zlib license,
+    LICENSES/crashpad-zlib-LICENSE.txt) and getopt (public domain, LICENSES/getopt-LICENSE.txt); on Linux also
+    linux-syscall-support (BSD-3-Clause, LICENSES/lss-LICENSE.txt) and libunwind (MIT,
+    LICENSES/libunwind-LICENSE.txt). The Linux crashpad_handler uses the system's libcurl.
+- llvm-mingw runtime (Windows link): mingw-w64 runtime (LICENSES/llvm-mingw-mingw-w64-runtime-LICENSE.txt)
+  and winpthreads (LICENSES/llvm-mingw-winpthreads-LICENSE.txt). Toolchain license: see below.
+
+Build and test tools, not shipped
+- SDL_shadercross (pinned commit, built by tools/setup.cs): zlib (LICENSES/SDL_shadercross-LICENSE.txt).
+  Its vendored DXC is LLVM license (Apache-2.0 with LLVM exceptions, LICENSES/DirectXShaderCompiler-LICENSE.txt),
+  SPIRV-Cross is Apache-2.0 (LICENSES/SPIRV-Cross-LICENSE.txt), SPIRV-Tools is Apache-2.0
+  (LICENSES/SPIRV-Tools-LICENSE.txt), SPIRV-Headers is MIT (LICENSES/SPIRV-Headers-LICENSE.txt).
+- doctest 2.4.12 (fetched to build/deps): MIT, license text in its doctest.h header. Tests only, not shipped.
+- llvm-mingw (tools/llvm-mingw): Apache-2.0 with LLVM exceptions (LICENSES/llvm-mingw-LICENSE.txt), plus its
+  bundled components' licenses.

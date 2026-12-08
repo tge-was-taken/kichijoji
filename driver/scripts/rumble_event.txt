@@ -1,0 +1,13 @@
+# Rumble: the Cathedral B8 step event shakes the background (6 shake pulses).
+pace on
+tag boot
+frames 3000
+location 1 8 61 5 0
+give 248 1
+give 249 1
+give 250 1
+bit 200
+align 40960
+press circle 20
+event 9 221
+exit

@@ -1,0 +1,7 @@
+Real CRT Phosphor v1.4.3 by gunkun (건군)
+https://github.com/crt2oldgamer-stack/real-crt-phosphor (commit e3e6d8af5a62da48a3d5c1a612b02520b3c46fe2)
+
+The screen filter "crt" (display.screen_filter = "crt") is Real CRT Phosphor's RetroArch slang passes ported to
+HLSL for SDL GPU, with the values of its PS1 presets (presets/4K/4k-ps1, presets/Ally/ally-ps1 and their slot
+versions). Its terms are in LICENSE.txt (English) and LICENSE_KR.txt (Korean): free for non-commercial use,
+modification and redistribution with this credit and those files; commercial use needs the author's permission.

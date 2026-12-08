@@ -1,0 +1,9 @@
+# Event 11:130 joins a demon after its caller's COMP stock room check (11:123). Started with a full stock it wrote
+# record -1 over msgBanks (soak null read in msgGetText0). The item starts the caller with a free stock record.
+pace on
+movie skip
+frames 60
+warp 0
+stock 100 293
+event 11 130
+exit

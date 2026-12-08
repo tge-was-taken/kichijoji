@@ -1,0 +1,13 @@
+# rooms sweep: every reachable cell of dungeon map @ID@ walked, each wall faced, from each arrival, with the boss party (Vishnu, Indra, Fudou Myouou)
+# (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party 0 1 2
+money 999999 99999
+frames 100000
+rooms @ID@
+wait 4
+exit

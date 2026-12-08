@@ -1,0 +1,34 @@
+# rag sweep: Rag's gem shop (event 3:16, op 6D) on warp 0 with a full COMP holding 4 demons, 9 of each gem (items
+# 228-239) and 98 of the first gem's item (Rag's item for it); every trade of the `rag` item: each gem for its item and
+# the first again (no room), spirit 0 (a gem that fits none tried), spirit 0 again (an ally already), then each spirit
+# until the stock is full, then leave (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 60
+warp 0
+party
+bit 0
+bit 1
+bit 2
+stock 31 34
+give 228 9
+give 229 9
+give 230 9
+give 231 9
+give 232 9
+give 233 9
+give 234 9
+give 235 9
+give 236 9
+give 237 9
+give 238 9
+give 239 9
+give 203 98
+money 999999 99999
+frames 12000
+press circle 8
+rag
+event 3 16
+wait 4
+exit

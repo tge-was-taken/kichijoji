@@ -1,0 +1,11 @@
+# Event 18:31 started without its caller: the event ends during its battle, which then fades the dropped background
+# picture (evtPicSetRgbNoWork).
+pace on
+movie skip
+tag boot
+frames 300
+location 1 8 61 5 0
+press circle 20
+event 18 31
+wait 4
+exit

@@ -1,0 +1,8 @@
+# Benchmark: a new game's opening dream (hall, face, text over full screen effects) from the title press on.
+# The dream runs from about frame 250 to 1266; measure with -t 40.
+pace on
+movie skip
+frames 1300
+tag measure
+newgame
+exit

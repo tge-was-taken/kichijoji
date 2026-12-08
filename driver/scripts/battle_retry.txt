@@ -1,0 +1,9 @@
+# Retry battle: the hero alone loses a dungeon encounter, answers Retry once, loses again and gives up (game over).
+pace on
+tag boot
+retry 1
+frames 300
+location 1 8 61 5 2
+battle
+wait 300
+exit

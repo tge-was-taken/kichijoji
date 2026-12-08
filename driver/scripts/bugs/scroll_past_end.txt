@@ -1,0 +1,11 @@
+# Event 5:2 (no caller in the game) shows a 5-line message: the box scrolls past its last page and shifts the lines
+# of a page never laid out, over the dungeon's TMD data (msgScrollPastEnd).
+pace on
+movie skip
+tag boot
+frames 300
+location 1 8 61 5 0
+press circle 20
+event 5 2
+wait 4
+exit

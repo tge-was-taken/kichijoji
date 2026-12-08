@@ -1,0 +1,8 @@
+# Benchmark: the title menu after boot, idle. Measured from the tag measure on.
+pace on
+movie skip
+frames 300
+title
+tag measure
+wait 600
+exit

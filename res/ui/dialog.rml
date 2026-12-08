@@ -1,0 +1,16 @@
+<rml>
+<head>
+    <link type="text/rcss" href="screen.rcss"/>
+    <style>
+        .box { height: 368px; }
+        #text { white-space: pre-wrap; height: 216px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1 id="title"/>
+    <p id="text"/>
+    <div id="buttons" class="rows"/>
+</div>
+</body>
+</rml>

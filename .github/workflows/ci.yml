@@ -1,0 +1,245 @@
+name: CI
+
+# Runs on release tags and by hand only (gh workflow run CI), to save Actions minutes.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Every job needs the private assets (configure reads them), so none run on fork PRs, which get no secrets.
+# The release builds in ubuntu:22.04 so the AppImage runs on glibc 2.35, with libstdc++ linked in. The debug build
+# (ASan) runs on the runner's own system.
+jobs:
+  build-linux-release:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      PRESET: linux64-release
+    steps:
+      # setup.cs clones with `git submodule update --filter`, newer than 22.04's git.
+      - name: Container packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends sudo ca-certificates curl gnupg openssh-client \
+            software-properties-common binutils libicu70
+          add-apt-repository -y ppa:git-core/ppa
+          apt-get install -y --no-install-recommends git
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: ./.github/actions/setup
+        with:
+          cache-prefix: tools-ubuntu-22.04
+      - uses: ./.github/actions/assets
+        with:
+          ssh-key: ${{ secrets.ASSETS_SSH_KEY }}
+      # 22.04's lavapipe lacks VK_EXT_headless_surface, which SDL's offscreen driver needs, so the window tests use
+      # X11 on Xvfb.
+      - name: Install Vulkan software driver and Xvfb
+        run: |
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb xauth
+          vulkaninfo --summary
+      - name: Configure
+        run: |
+          tools/bin/build configure $PRESET "$RUNNER_TEMP/assets"
+          tools/bin/cmake build/$PRESET -DSMT_STRESS_VIDEO=x11
+      - name: Build
+        run: tools/bin/cmake --build --preset $PRESET
+      # Headless runs that write no pictures make no GPU device; the rest (pixel tests) draw with lavapipe.
+      - name: Tests
+        run: xvfb-run -a -s '-screen 0 1920x1080x24' tools/bin/ctest --preset $PRESET -j 2
+      # Tag builds are the public release: self update, crash reports and the data folder beside the exe. The tests
+      # run before it, since they use the build's disc folder.
+      - name: Public release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: tools/bin/cmake build/$PRESET -DSMT_PUBLIC_RELEASE=ON
+      - name: Package
+        run: tools/bin/cmake --build --preset $PRESET --target dist
+      - name: Check the glibc baseline
+        run: |
+          set -euo pipefail
+          symbols=$(objdump -T build/$PRESET/kichijoji)
+          highest=$(grep -o 'GLIBC_[0-9.]*' <<<"$symbols" | sort -uV | tail -1)
+          echo "highest glibc symbol: $highest"
+          test "$(printf '%s\n' "$highest" GLIBC_2.35 | sort -V | tail -1)" = GLIBC_2.35
+          if grep -q 'GLIBCXX\|CXXABI' <<<"$symbols"; then echo "::error::kichijoji needs the system libstdc++"; exit 1; fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-x86_64
+          path: build/linux64-release/dist/*.AppImage
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-x86_64-symbols
+          path: build/linux64-release/dist/symbols
+          if-no-files-found: error
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: logs-linux64-release
+          path: |
+            build/linux64-release/Testing/Temporary/LastTest.log
+            build/linux64-release/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
+
+  build-linux-debug:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PRESET: linux64-debug
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/assets
+        with:
+          ssh-key: ${{ secrets.ASSETS_SSH_KEY }}
+      # ASan's mappings and lavapipe's compiled shaders together pass the default limit of 65530 mappings, where mmap
+      # fails with ENOMEM ("AddressSanitizer: out of memory").
+      - name: Install Vulkan software driver
+        run: |
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools
+          vulkaninfo --summary
+          sudo sysctl -w vm.max_map_count=1048576
+      - name: Configure
+        run: tools/bin/build configure $PRESET "$RUNNER_TEMP/assets"
+      - name: Build
+        run: tools/bin/cmake --build --preset $PRESET
+      - name: Tests
+        run: tools/bin/ctest --preset $PRESET -j 2
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: logs-linux64-debug
+          path: |
+            build/linux64-debug/Testing/Temporary/LastTest.log
+            build/linux64-debug/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
+
+  build-win64:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/assets
+        with:
+          ssh-key: ${{ secrets.ASSETS_SSH_KEY }}
+      - name: Configure
+        run: tools/bin/build configure win64-release "$RUNNER_TEMP/assets"
+      - name: Public release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: tools/bin/cmake build/win64-release -DSMT_PUBLIC_RELEASE=ON
+      - name: Build
+        run: tools/bin/cmake --build --preset win64-release
+      - name: Package
+        run: tools/bin/cmake --build --preset win64-release --target dist
+      - uses: actions/upload-artifact@v5
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: windows-x86_64
+          path: |
+            build/win64-release/dist/*.zip
+            build/win64-release/dist/*.tar.xz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          name: win64-symbols
+          path: build/win64-release/dist/symbols
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux-release, build-linux-debug, build-win64]
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Tag matches the project version
+        run: |
+          version=$(sed -n 's/^project(smt-port VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          test "${GITHUB_REF_NAME}" = "v$version"
+          git describe --tags --exact-match --match 'v[0-9]*'
+      - uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: ga
+      - name: Release files
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#v}
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.txt
+          minor=${version%.*}
+          for notes in "docs/release-notes-$version.md" "docs/release-notes-$minor.md"; do
+            if [ -f "$notes" ]; then cp "$notes" notes.txt; break; fi
+          done
+          if [ ! -s notes.txt ]; then echo "Kichijoji $version" > notes.txt; fi
+          mkdir release
+          cp artifacts/linux-x86_64/*.AppImage artifacts/windows-x86_64/*.zip artifacts/windows-x86_64/*.tar.xz release/
+          dotnet tools/build.cs release-json "$version" "$(cat notes.txt)" release/release.json release/*.tar.xz
+      # The self update trusts release.json by its Ed25519 signature; the public key is compiled into update.cpp.
+      - name: Sign release.json
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          key=$RUNNER_TEMP/release-key.pem
+          trap 'rm -f "$key"' EXIT
+          echo "$RELEASE_SIGNING_KEY" | base64 -d > "$key"
+          openssl pkeyutl -sign -rawin -inkey "$key" -in release/release.json -out "$RUNNER_TEMP/release.sig"
+          openssl pkey -in "$key" -pubout -out "$RUNNER_TEMP/release-pub.pem"
+          openssl pkeyutl -verify -rawin -pubin -inkey "$RUNNER_TEMP/release-pub.pem" -in release/release.json \
+            -sigfile "$RUNNER_TEMP/release.sig"
+          base64 -w0 "$RUNNER_TEMP/release.sig" > release/release.json.sig
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum -- * | tee SHA256SUMS
+      - name: Upload symbols to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: tge-4i
+          SENTRY_PROJECT: smt1-port
+        run: |
+          set -euo pipefail
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then echo "::error::the SENTRY_AUTH_TOKEN secret is not set"; exit 1; fi
+          npx --yes sentry@4.0.1 debug-files upload --wait artifacts/linux-x86_64-symbols artifacts/win64-symbols
+          npx --yes sentry@4.0.1 release create "tge-4i/kichijoji@${GITHUB_REF_NAME#v}" --project smt1-port --finalize
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --latest --title "$GITHUB_REF_NAME" --notes-file notes.txt release/*

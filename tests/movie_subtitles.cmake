@@ -1,0 +1,32 @@
+# cmake -DSMT1= -DFRAMEDIFF= -DDISC= -DOUT= -P movie_subtitles.cmake: plays the opening movies of the English disc
+# headless with language.subtitles on and off and dumps OP01 frame 234: on draws the patch's line
+# in its rows of both buffers, and the rest of VRAM equals off.
+set(present 450)
+set(line_rows "0,200,480,12/0,440,480,12")
+foreach(value true false)
+    set(dir "${OUT}/${value}")
+    file(REMOVE_RECURSE "${dir}")
+    file(MAKE_DIRECTORY "${dir}")
+    set(args --headless "--disc=${DISC}" --frames=200 --dump-movie=${present} --dump-screen)
+    list(APPEND args --language.subtitles=${value})
+    execute_process(COMMAND "${SMT1}" ${args} WORKING_DIRECTORY "${dir}" RESULT_VARIABLE failed OUTPUT_VARIABLE log
+        ERROR_VARIABLE log)
+    if(failed OR NOT log MATCHES "movie ${present}: \\\\OP01\\.STR;1 frame 234")
+        message(FATAL_ERROR "subtitles ${value}: exit code ${failed}, expected OP01 frame 234 at present ${present}\n${log}")
+    endif()
+    if(value AND NOT log MATCHES "loadSubtitles: \\\\OP01\\.STR;1, 1 lines")
+        message(FATAL_ERROR "subtitles on: no lines for OP01\n${log}")
+    elseif(NOT value AND log MATCHES "loadSubtitles")
+        message(FATAL_ERROR "subtitles off: lines loaded\n${log}")
+    endif()
+endforeach()
+file(SHA256 "${OUT}/true/movie-${present}.bin" on)
+file(SHA256 "${OUT}/false/movie-${present}.bin" off)
+if(on STREQUAL off)
+    message(FATAL_ERROR "subtitles on and off give the same frame")
+endif()
+execute_process(COMMAND "${FRAMEDIFF}" "${OUT}/false/movie-${present}.bin" "${OUT}/true/movie-${present}.bin"
+    0,0,480,240 "${OUT}" 0 "${line_rows}" RESULT_VARIABLE failed)
+if(failed)
+    message(FATAL_ERROR "subtitles on changed VRAM outside the line's rows: ${failed}")
+endif()

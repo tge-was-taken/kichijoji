@@ -1,0 +1,16 @@
+# Soak seed 301 (79c822e) as fixed items: after the battle at 1 20 86 47 the party menu message formats through a
+# pointer nothing sets (dngMenuTextNull).
+pace on
+movie skip
+frames 300
+hold start 1
+wait 22
+hold start 1
+wait 36
+frames 120
+warp 44
+location 1 20 86 47 0
+frames 600
+battle 213 221 241
+wait 600
+exit

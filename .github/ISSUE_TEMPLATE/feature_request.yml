@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change or an addition
+labels: [enhancement]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What do you want?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why
+      description: The problem it solves or what you were trying to do.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Graphics, Audio, Controls, Gameplay options, Setup and updates, Other]

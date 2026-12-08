@@ -1,0 +1,6 @@
+# Dungeon map 8 at (61, 5), the location event command 36 sets as the return point for 2D (22, 83).
+pace on
+tag boot
+frames 900
+field 1 8 61 5 0
+exit

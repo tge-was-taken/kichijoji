@@ -1,0 +1,11 @@
+# branch sweep: event file @1@ procedure @2@ with its windows answered @3@ (a battle talk file's runs as the talk item)
+pace on
+movie skip
+tag boot
+frames 1200
+location 1 8 61 5 0
+press circle 20
+answers @3@
+event @1@ @2@
+wait 4
+exit

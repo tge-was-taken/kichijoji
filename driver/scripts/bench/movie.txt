@@ -1,0 +1,5 @@
+# Benchmark: the opening movie at boot. The benchmark ends it after its time limit.
+pace on
+tag measure
+wait 3000
+exit

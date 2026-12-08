@@ -1,0 +1,16 @@
+# Benchmark: 2D map walking (walk_map.txt from the measure tag on).
+pace on
+movie skip
+frames 60
+map2d 0
+frames 200
+tag measure
+walk down 2
+walk up+cross 2
+walk down 11
+frames 60
+walk right 3
+frames 200
+walk left 6
+wait 200
+exit

@@ -1,0 +1,84 @@
+kind	address	end	name	view	variadic	return	parameters...
+patch	801281b8	80128220	enPatchStart	-1	0	v0;void
+function	80128228	80128230	enMsgReadPad	-1	0	p4;tskTask_t *	p4;msgWork_t *
+function	80128230	80128298	enMsgStrPutLv	-1	0	p4;u16 *	i2s;s16	p4;u16 *
+function	80128298	80128300	enMsgStrPutNum2	-1	0	p4;u16 *	i2s;s16	p4;u16 *
+function	80128300	801283d4	enSavCardFixNames	-1	0	v0;void
+function	801283d4	801283e8	sub_801283D4	-1	0	v0;void	i4s;s32
+function	801283e8	80128430	enMovClose	-1	0	v0;void
+function	80128430	80128480	enMsgStartScroll	-1	0	i4s;s32	p4;msgWork_t *
+function	80128480	80128650	enMsgRunTalk	-1	0	p4;tskTask_t *	p4;tskTask_t **	p4;tskTask_t **	p4;u16 *	i2s;s16	i2s;s16	i4;u32
+function	80128650	80128680	enMsgClearLastPageWait	-1	0	v0;void	p4;msgWork_t *
+function	80128680	801286a8	enOnOverlayLoaded	2	0	i4s;s32	i4s;s32
+function	801286a8	801286e4	sub_801286A8	-1	0	i4s;s32	i4s;s32
+function	801286e4	801287dc	sub_801286E4	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	801287dc	80128850	enEvtInitScript	-1	0	i4s;s32	p4;evtWork_t *
+function	80128850	8012889c	sub_80128850	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012889c	801288ec	sub_8012889C	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	801288ec	80128a60	enSavCardMakeTitle	-1	0	v0;void	p4;savCardWork_t *	i4s;s32
+function	80128a60	80128c54	sub_80128A60	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	80128c54	80128d8c	sub_80128C54	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	80128d8c	80128ea4	sub_80128D8C	-1	0	i4s;s32
+function	80128ea4	80128f14	sub_80128EA4	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	80128f14	80129138	sub_80128F14	-1	0	v0;void	p4;u8 *	i4s;s32	i4s;s32	i4s;s32	i2s;s16	i2s;s16	i2s;s16
+function	80129138	80129164	enFontDrawString	-1	0	v0;void	p4;u16 *	i2s;s16	i2s;s16	i2s;s16	i2s;s16	i2s;s16	i2s;s16
+function	80129164	80129210	enMsgStrLen	-1	0	i2s;s16	p4;u16 *
+function	80129210	8012926c	sub_80129210	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	8012926c	80129478	sub_8012926C	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	80129478	80129484	sub_80129478	5	0	i4s;s32	i4s;s32
+function	80129484	801297d8	sub_80129484	-1	0	v0;void	i4s;s32	i4s;s32	i4s;s32
+function	801297d8	8012992c	sub_801297D8	-1	0	i4s;s32	i4s;s32
+function	8012992c	801299b8	sub_8012992C	-1	0	i4s;s32	i4s;s32
+function	801299b8	80129a28	sub_801299B8	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	80129a28	80129b18	sub_80129A28	-1	0	v0;void	i4s;s32
+function	80129b18	8012a154	sub_80129B18	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012a154	8012a29c	enMsgOpen	-1	0	p4;tskTask_t *	i2s;s16	i2s;s16	i2s;s16	p4;u16 *	p4;tskTask_t *	i4;u32	i2s;s16
+function	8012a29c	8012a3d8	sub_8012A29C	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	8012a3e0	8012a408	sub_8012A3E0	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	8012a408	8012a654	enMsgFormat	-1	0	i4s;s32	p4;u16 *	p4;u16 *
+function	8012a654	8012a6f0	enMsgFormatText1Len	-1	0	i4s;s32	p4;u16 *	i4s;s32
+function	8012a6f0	8012a738	sub_8012A6F0	-1	0	i4s;s32	i4s;s32
+function	8012a738	8012a7c8	enMsgWinFitRows	-1	0	i4s;s32	i2s;s16
+function	8012a7c8	8012a808	sub_8012A7C8	-1	0	i4s;s32	i4s;s32
+function	8012a808	8012a8b0	sub_8012A808	-1	0	i4s;s32	i4s;s32
+function	8012a8b0	8012a8d8	sub_8012A8B0	-1	0	i4s;s32	i4s;s32
+function	8012a8d8	8012abc8	enMsgWinUpdate	-1	0	i4s;s32
+function	8012abc8	8012acd0	sub_8012ABC8	-1	0	i4s;s32	i4s;s32	i4s;s32
+function	8012acd0	8012ad58	enInstallLayout	-1	0	v0;void
+function	8012ad58	8012adcc	enUniCopyRaceNames	2	0	v0;void	p4;struct uniText_t *
+function	8012adcc	8012ae40	sub_8012ADCC	4	0	i4s;s32	i4s;s32
+function	8012ae40	8012ae84	sub_8012AE40	4	0	i4s;s32	i4s;s32	i4s;s32
+function	8012ae84	8012aebc	sub_8012AE84	4	0	i4s;s32	i4s;s32	i4s;s32
+function	8012aebc	8012aef4	sub_8012AEBC	4	0	i4s;s32	i4s;s32	i4s;s32
+function	8012aef4	8012af24	sub_8012AEF4	4	0	i4s;s32	i4s;s32
+function	8012af24	8012afe0	sub_8012AF24	4	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012afe0	8012b030	sub_8012AFE0	4	0	v0;void	i4s;s32	i4s;s32
+function	8012b030	8012b0b0	sub_8012B030	4	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012b0b0	8012b0fc	enNamGetPageBarY	6	0	i4s;s32	p4;namWork_t *
+function	8012b0fc	8012b130	enNamGetCellPos	6	0	i4s;s32	p4;s16 *	p4;s16 *	i2s;s16	i2s;s16
+function	8012b130	8012b138	sub_8012B130	6	0	i4s;s32	i4s;s32
+function	8012b138	8012b140	sub_8012B138	6	0	i4s;s32	i4s;s32
+function	8012b140	8012b15c	sub_8012B140	6	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012b15c	8012b2ac	enEndDevRollDrawName	7	0	v0;void	i2s;s16	i4s;DemonId	p4;s16 *	p4;s16 *	i4s;s32
+function	8012b2ac	8012b364	sub_8012B2AC	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012b364	8012b518	sub_8012B364	-1	0	i4s;s32	i4s;s32	i4s;s32	i4s;s32	i4s;s32
+function	8012b518	8012b578	enInstallMovie	-1	0	v0;void
+function	8012b578	8012b5d4	enInstallText	-1	0	v0;void
+function	8012fb1c	8012fb58	enPatchInit	-1	0	v0;void
+table	8012f97c	80128500	5
+table	8012f9a4	80129bbc	32
+table	8012fa24	8012a46c	24
+install	8012b578
+install	8012b518
+install	8012acd0
+install	8012a29c
+install	8012abc8
+install	80128ab4	80128ae4
+install	80128bb0
+call	8001a3b0	0	v0;void
+leftover	shopListDrawOwned_en	void result	v0 feeds the x of a fontDrawString call the patch removed: dead
+leftover	shopListDrawOwned_en	unset local	v0 feeds the x of a fontDrawString call the patch removed: dead
+redirect	fileProcessRleTimPack	8001A3A8	enLoadPatchFile	the patch file goes to its block, not to the code address the constant names on the host
+redirect	ragInfoProc	8311B2B0	ragGetTitleWidth	the spirit info title before Rag sets it: bug ragInfoTitleNull
+leftover	enMsgReadPad	unset return	the patch empties msgReadPad (jr ra): v0 stays what the caller had
+leftover	msgBoxSetArrowColor_en	unset return	the patch empties msgBoxSetArrowColor (jr ra at entry): v0 stays what the caller had

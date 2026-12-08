@@ -1,0 +1,10 @@
+# event sweep: event file @1@ procedure @2@ at the dungeon corridor (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 300
+location 1 8 61 5 0
+press circle 20
+event @ID@
+wait 4
+exit

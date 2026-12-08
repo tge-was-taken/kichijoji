@@ -1,0 +1,7 @@
+pace on
+tag boot
+frames 900
+location 1 8 61 5 0
+press circle 20
+event 0 0
+exit

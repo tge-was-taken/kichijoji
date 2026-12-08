@@ -1,0 +1,17 @@
+# An event item while the camp is open: the driver loaded the event's overlay 0 under the camp's overlay 1, and a
+# camp mode started after a loadstate then reloaded overlay 1 under the live Camp_Proc (soak null read at 00000034).
+# The item now waits for the camp; the loadstate goes back to the open camp, which closes and opens again.
+pace on
+movie skip
+frames 60
+warp 0
+party 10 20 30
+wait 30
+keys circle none*10
+savestate
+frames 120
+event 0 0
+loadstate
+keys cross none*20 circle none*20 cross none*20
+wait 30
+exit

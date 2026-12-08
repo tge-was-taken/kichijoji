@@ -1,0 +1,8 @@
+# Rumble: the boss is forced to use Critical every round (critical lines, the round never ends).
+pace on
+tag boot
+frames 600
+location 1 8 61 5 0
+enemyact 2
+boss 11
+exit

@@ -1,0 +1,8 @@
+# warp sweep: the arrival of maps.tsv row @ID@ (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 120
+warp @ID@
+wait 4
+exit

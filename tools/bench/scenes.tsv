@@ -1,0 +1,8 @@
+# name	driver script (driver/scripts)	what it exercises; each script tags "measure" where its scene starts
+title	bench/title.txt	title menu, 2D UI, idle
+movie	bench/movie.txt	opening movie at boot: MDEC decode, VRAM uploads
+map	bench/map.txt	2D map walking: scroll, sprites, text
+dungeon	bench/dungeon.txt	3D dungeon walking: GTE, polygon renderer, many draws
+battle	bench/battle.txt	a battle start to end: effects, large sprites, text
+menu	bench/menu.txt	CONFIG screen of the system menu, text heavy, idle
+dream	bench/dream.txt	new game dream: full screen effects, face, text

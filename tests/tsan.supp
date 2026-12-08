@@ -1,0 +1,7 @@
+# SDL's Vulkan backend takes its dispose and allocator locks in both orders, but only while holding its submit lock,
+# so they cannot deadlock.
+deadlock:VULKAN_INTERNAL_RemoveMemoryUsedRegion
+deadlock:VULKAN_INTERNAL_FramebufferHashDestroy
+deadlock:VULKAN_INTERNAL_DestroyTexture
+# The GPU driver is not built with tsan, so it hands memory between the game and window threads through its own locks.
+race:libnvwgf2umx.so

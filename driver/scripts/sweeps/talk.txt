@@ -1,0 +1,9 @@
+# talk sweep: battle talk file @1@ procedure @2@ in a random encounter at its talk's dungeon location (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 1200
+press circle 20
+talk @ID@
+wait 4
+exit

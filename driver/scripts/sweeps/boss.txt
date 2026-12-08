@@ -1,0 +1,8 @@
+# boss sweep: boss @ID@ (bosses.tsv) at its trigger, then the fight (run_template.sh template)
+pace on
+movie skip
+tag boot
+frames 120
+boss @ID@
+wait 4
+exit
