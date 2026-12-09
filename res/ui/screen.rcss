@@ -49,6 +49,7 @@ h1 {
     border-color: #6b7373 #101818;
     decorator: vertical-gradient(#4a5252 #293131);
 }
+.row:hover { border-color: #6b7373 #101818; decorator: vertical-gradient(#3a4242 #293131); }
 body.busy .row:focus { color: #b5b5b5; border-color: #636b6b #081818; decorator: none; }
 .value { color: #00a5ce; }
 .unset { color: #6b7373; }
