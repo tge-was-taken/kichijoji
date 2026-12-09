@@ -29,6 +29,7 @@ struct WindowEvents {
     bool redraw = false;  ///< the window was exposed or resized, so it needs a present without a new image
     bool due = false;     ///< the wait reached its time without an event
     StateRequest stateRequest = StateRequest::none;  ///< a save state hotkey was pressed
+    bool displayChanged = false;  ///< the display or window size changed, so render auto settings resolve again
 };
 /// A gamepad button or axis (a trigger) by SDL value; both invalid for none.
 struct GamepadInput {
@@ -55,7 +56,7 @@ struct InputMap {
 /// The SDL window on the process main thread: keyboard and gamepad input, events and present of the newest screen.
 struct Platform {
     /// Opens a window on the gpu device with config's display and input settings; aborts when SDL fails. Keys set `pad`.
-    Platform(Gpu &gpu, Pad &pad, const Config &config);
+    Platform(Gpu &gpu, Pad &pad, Display &display, const Config &config);
     ~Platform();
     Platform(const Platform &) = delete;
     Platform &operator=(const Platform &) = delete;
@@ -95,12 +96,16 @@ struct Platform {
     /// Whether repeat() can show the kept image in the window as it is now.
     bool canRepeat();
 
+    /// ApplyRequestedSettings' render auto resolution: the window's pixel height and its display's aspect, so
+    /// render.internal_scale auto and render.widescreen auto resolve to what the window shows.
+    void publishDisplayMetrics();
     void addGamepad(u32 id);
     void removeGamepad(u32 id);
     void releaseAxisButtons();
     void useGamepad(SDL_Gamepad *used);
     Gpu &gpu;
     Pad &pad;  ///< port 1 follows the keyboard
+    Display &runtimeDisplay;  ///< the runtime's Display: render auto settings' window height and aspect go here
     Present picture;  ///< draws the screen into the window
     std::function<void()> onAudioLost;  ///< called on the window thread when the audio playback device is removed
     SDL_Window *window = nullptr;
@@ -133,7 +138,8 @@ struct Platform {
     Screen readyScreen;
     std::string readyNotice;
     DisplaySettings display;                   ///< as last applied
-    Widescreen widescreen = Widescreen::off;   ///< as last applied
+    Widescreen widescreenSetting = Widescreen::off;  ///< render.widescreen as last applied
+    Widescreen widescreen = Widescreen::off;   ///< widescreenSetting with auto resolved for the window's display
     InputMap inputMap;
 };
 }

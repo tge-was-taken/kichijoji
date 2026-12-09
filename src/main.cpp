@@ -208,6 +208,7 @@ bool runWindow(Runtime &runtime, Platform &platform, std::span<char *const> args
             settings = changed;
             platform.applySettings(settings);
             redraw = true;
+            runtime.renderer.requestSettings(settings.render);
             runtime.audio.applySettings(settings.audio, platform.focused);
         }
         if (const auto now = std::chrono::steady_clock::now(); now >= nextPoll) {
@@ -240,8 +241,12 @@ bool runWindow(Runtime &runtime, Platform &platform, std::span<char *const> args
                 }
             }
         }
-        if (events.redraw || events.toggleScreenMode)
+        if (events.redraw || events.toggleScreenMode) {
             redraw = true;
+            // The window's height or display may have changed, so render auto settings resolve again.
+            if (events.displayChanged)
+                runtime.renderer.requestSettings(settings.render);
+        }
         if (!events.vblank && !events.frame && !events.due)
             continue;
         // Presents an image not shown yet (the game's next frame), a changed notice or a window that needs it. With
@@ -471,8 +476,10 @@ int main(int argc, char **argv) {
             showCardProblem(runtime.card);
         if (const std::string problem = createSettingsFile(config->settingsFile); !problem.empty())
             logWarning("%s", problem.c_str());
-        Platform platform(runtime.gpu, runtime.pad, *config);
+        Platform platform(runtime.gpu, runtime.pad, runtime.display, *config);
         platform.onAudioLost = [&] { runtime.audio.handleDeviceLost(); };
+        // The window now knows its pixel height and aspect, so render auto settings resolve.
+        runtime.renderer.requestSettings(runtime.config.render);
         UpdateCheck updateCheck;
         if (publicRelease && config->online.autoUpdate && isReleaseVersion(smtVersion))
             updateCheck.start(updates, smtVersion, fetchHttp);

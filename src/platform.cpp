@@ -232,6 +232,17 @@ constexpr unsigned char iconPng[] = {
 #embed "kichijoji.png"
 };
 
+// The aspect ratio of the display's desktop mode (its usable area's when SDL has no mode): render.widescreen auto
+// matches it.
+double getDisplayAspect(SDL_DisplayID displayId) {
+    if (const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(displayId); mode && mode->w > 0 && mode->h > 0)
+        return static_cast<double>(mode->w) / static_cast<double>(mode->h);
+    SDL_Rect usable{};
+    if (SDL_GetDisplayUsableBounds(displayId, &usable) && usable.w > 0 && usable.h > 0)
+        return static_cast<double>(usable.w) / static_cast<double>(usable.h);
+    return 4.0 / 3.0;
+}
+
 // The windowed size in window units: the picture after the overscan crop at display.scale in pixels, so an integer
 // scale fills it too. Scale auto is the largest that fits the usable area of displayId. `density` is pixels per window
 // unit (above 1 on a scaled Wayland or macOS display).
@@ -278,10 +289,13 @@ void setWindowIcon(SDL_Window *window) {
 }
 }
 
-Platform::Platform(Gpu &gpu, Pad &pad, const Config &config)
-    : gpu(gpu), pad(pad), picture(gpu), display(config.display), widescreen(config.render.widescreen) {
+Platform::Platform(Gpu &gpu, Pad &pad, Display &display, const Config &config)
+    : gpu(gpu), pad(pad), runtimeDisplay(display), picture(gpu), display(config.display),
+      widescreenSetting(config.render.widescreen), widescreen(config.render.widescreen) {
     // Window units are points on a scaled Wayland display; the size is fitted again once its pixel density is known.
-    const SDL_Point size = getWindowSize(display, widescreen, SDL_GetPrimaryDisplay(), 1.0f);
+    const SDL_DisplayID primary = SDL_GetPrimaryDisplay();
+    const SDL_Point size = getWindowSize(this->display, getResolvedWidescreen(widescreen, getDisplayAspect(primary)),
+        primary, 1.0f);
     window = SDL_CreateWindow(appName, size.x, size.y, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (config.hiddenWindows ? SDL_WINDOW_HIDDEN : 0));
     if (!window)
         failSdl("SDL_CreateWindow");
@@ -326,20 +340,29 @@ void Platform::updateCapRate() {
 void Platform::applySettings(const Config &config) {
     const DisplaySettings &next = config.display;
     const bool resize = next.scale != display.scale || next.overscanCrop != display.overscanCrop ||
-                        config.render.widescreen != widescreen ||
+                        config.render.widescreen != widescreenSetting ||
                         resolveScreenMode(next.screenMode, false) != resolveScreenMode(display.screenMode, false);
     setScreenMode(window, next.screenMode);
     setPresentMode(*this, next.vsync);
     display = next;
     readyScreen = {};
     updateCapRate();
-    widescreen = config.render.widescreen;
+    widescreenSetting = config.render.widescreen;
+    widescreen = getResolvedWidescreen(widescreenSetting, getDisplayAspect(SDL_GetDisplayForWindow(window)));
     if (resize)
         fitWindow();
+    publishDisplayMetrics();
     // Held buttons are released so a changed binding leaves none pressed.
     pad.setButtons(allButtons, false);
     axisButtons = 0;
     inputMap = makeInputMap(config.input);
+}
+
+void Platform::publishDisplayMetrics() {
+    s32 width = 0, height = 0;
+    SDL_GetWindowSizeInPixels(window, &width, &height);
+    runtimeDisplay.windowPixelHeight.store(height);
+    runtimeDisplay.widescreen.store(widescreen);
 }
 
 void Platform::fitWindow() {
@@ -469,14 +492,22 @@ WindowEvents Platform::waitEvents(std::optional<std::chrono::steady_clock::time_
         } else if ((event.type >= SDL_EVENT_DISPLAY_FIRST && event.type <= SDL_EVENT_DISPLAY_LAST) ||
                    event.type == SDL_EVENT_WINDOW_DISPLAY_CHANGED) {
             logInfo("display changed (event %u)", event.type);
+            widescreen = getResolvedWidescreen(widescreenSetting, getDisplayAspect(SDL_GetDisplayForWindow(window)));
             if (display.scale == autoScale)
                 fitWindow();
             updateRefreshRate();
+            publishDisplayMetrics();
+            events.displayChanged = true;
         } else if (event.type == SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED) {
             fitWindow();
+            publishDisplayMetrics();
+            events.displayChanged = true;
         } else if (event.type == SDL_EVENT_WINDOW_EXPOSED || event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
-            if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+            if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
                 logWindowSize(window);
+                publishDisplayMetrics();
+                events.displayChanged = true;
+            }
             events.redraw = true;
         } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED || event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
             focused = event.type == SDL_EVENT_WINDOW_FOCUS_GAINED;
