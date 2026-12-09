@@ -43,7 +43,7 @@ Setup and updates
 
 ## Beta
 
-Release notes and known issues: [docs/release-notes-0.1.md](docs/release-notes-0.1.md). Report bugs with the
+Release notes and known issues: [docs/release-notes-0.1.1.md](docs/release-notes-0.1.1.md), [docs/release-notes-0.1.md](docs/release-notes-0.1.md). Report bugs with the
 [bug report form](https://github.com/tge-was-taken/kichijoji/issues/new?template=bug_report.yml) and ask for changes with the
 [feature request form](https://github.com/tge-was-taken/kichijoji/issues/new?template=feature_request.yml). Attach kichijoji.log: it is in the logs folder next to
 the game, or in `~/.local/state/kichijoji/logs` for the AppImage.
