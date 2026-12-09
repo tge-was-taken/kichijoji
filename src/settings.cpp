@@ -33,7 +33,7 @@ constexpr const char *hotkeyMenuLabels[hotkeyCount] = {"SAVE STATE", "LOAD STATE
 constexpr const char *ditherings[] = {"original", "off"};
 constexpr const char *geometryPrecisions[] = {"original", "subpixel"};
 constexpr const char *textureFilterings[] = {"nearest", "bilinear"};
-constexpr const char *widescreens[] = {"off", "16:9", "21:9"};
+constexpr const char *widescreens[] = {"off", "16:9", "21:9", "auto"};
 constexpr const char *overscanCrops[] = {"none", "safe_area"};
 constexpr const char *screenFilters[] = {"nearest", "sharp_bilinear", "crt"};
 constexpr const char *crtMasks[] = {"grille", "slot"};
@@ -81,13 +81,14 @@ constexpr const char *textureFilteringMenuValues[] = {"NEAREST", "BILINEAR"};
 constexpr MenuText textureFilteringValueHelp[] = {
     {"Every texel a sharp square.", "模様の点がそのまま見えます"},
     {"Smooth 3D textures. Text and 2D stay.", "３Ｄの模様をなめらかにします。文字と２Ｄはそのまま"}};
-constexpr const char *widescreenMenuValues[] = {"OFF", "16:9", "21:9"};
+constexpr const char *widescreenMenuValues[] = {"OFF", "16:9", "21:9", "AUTO"};
 constexpr MenuText widescreenValueHelp[] = {
     {"4:3, as the PS1.", "ＰＳ１の４：３"},
     {"For 16:9 displays.", "１６：９の画面に"},
-    {"For 21:9 displays.", "２１：９の画面に"}};
+    {"For 21:9 displays.", "２１：９の画面に"},
+    {"Match the display.", "モニターの形に合わせます"}};
 /// By internal scale from 0: the picture drawn and the display height it suits.
-constexpr MenuText internalScaleValueHelp[] = {{"", ""},
+constexpr MenuText internalScaleValueHelp[] = {{"Fills the window, up to 8x.", "画面を覆う最大の倍率（８倍まで）"},
     {"320x240, the PS1's.", "３２０×２４０、ＰＳ１のまま"},
     {"640x480, for 480p displays.", "６４０×４８０、４８０Ｐの画面に"},
     {"960x720, for 720p displays.", "９６０×７２０、７２０Ｐの画面に"},
@@ -284,9 +285,10 @@ std::vector<Setting> makeSettings() {
             .isUsed = usesCrt,
             .field = [](Config &c, u32) -> void * { return &c.display.crtIntensity; }},
         {.key = "render.internal_scale", .type = SettingType::number, .label = "Internal resolution",
-            .description = "Draws at this multiple of 320x240: smoother edges and 3D, more GPU work. 4 suits a 1080p "
-                           "display, 6 1440p, 8 4K.",
-            .minimum = 1, .maximum = maxInternalScale, .originalNumber = 1, .preview = SettingPreview::compare,
+            .description = "Draws at this multiple of 320x240: smoother edges and 3D, more GPU work. auto fits the "
+                           "window, up to 8.",
+            .minimum = 1, .maximum = maxInternalScale, .zeroName = "auto", .originalNumber = 1,
+            .preview = SettingPreview::compare,
             .page = SettingPage::render, .step = 1, .format = NumberFormat::resolution, .menuLabel = "RESOLUTION",
             .help = {"Draws at a higher resolution: smoother 3D, more GPU work.",
                 "高い解像度で描きます。３Ｄがなめらかになり、処理が重くなります"},
@@ -706,7 +708,8 @@ bool isPresetSetting(const Setting &setting) {
         return false;
     return setting.page == SettingPage::gameplay || setting.page == SettingPage::difficulty ||
         setting.page == SettingPage::render || key == "display.vsync" || key == "display.integer_scale" ||
-        key == "display.brightness" || key == "display.overscan_crop" || key == "input.rumble";
+        key == "display.brightness" || key == "display.overscan_crop" || key == "display.screen_filter" ||
+        key == "input.rumble";
 }
 
 namespace {
@@ -714,7 +717,13 @@ Config makePresetConfig(Preset preset) {
     Config config;
     if (preset == Preset::original) {
         config.display.vsync = false;
+        config.display.screenFilter = ScreenFilter::nearest;
+        config.render.internalScale = 1;
+        config.render.dithering = Dithering::original;
+        config.render.geometryPrecision = GeometryPrecision::original;
+        config.render.textureFiltering = TextureFiltering::nearest;
         config.render.frameInterpolation = false;
+        config.render.widescreen = Widescreen::off;
         config.render.wideFov = originalPercent;
         config.input.rumble = Rumble::off;
         config.play.saveStates = false;

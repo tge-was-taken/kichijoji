@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include <algorithm>
 #include <array>
 #include <optional>
 #include <span>
@@ -29,8 +30,9 @@ enum class ConfirmButton : u8 { circle, cross };
 enum class Dithering : u8 { original, off };
 enum class GeometryPrecision : u8 { original, subpixel };
 enum class TextureFiltering : u8 { nearest, bilinear };
-/// The picture's width: the PS1's 4:3, or 3D and the 2D map drawn wider with the rest centred.
-enum class Widescreen : u8 { off, wide16x9, wide21x9 };
+/// The picture's width: the PS1's 4:3, or 3D and the 2D map drawn wider with the rest centred. automatic matches the
+/// display's aspect: 4:3 or taller is off.
+enum class Widescreen : u8 { off, wide16x9, wide21x9, automatic };
 enum class OverscanCrop : u8 { none, safeArea };
 enum class ScreenFilter : u8 { nearest, sharpBilinear, crt };
 enum class CrtMask : u8 { grille, slot };
@@ -76,9 +78,32 @@ inline constexpr u32 minFpsCap = 30, maxFpsCap = 360;
 inline constexpr u32 fpsCapStops[] = {30, 36, 40, 45, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240, 360};
 
 inline constexpr u32 maxInternalScale = 8;
+/// render.internal_scale 0: the smallest whole multiple whose height covers the window, up to maxInternalScale.
+inline constexpr u32 autoInternalScale = 0;
 /// display.scale 0 resolves to the largest scale that fits; without a display (headless dumps) to fixedScale.
 inline constexpr u32 autoScale = 0;
 inline constexpr u32 fixedScale = 3;
+
+/// render.internal_scale in effect: `setting` itself, or with autoInternalScale the smallest multiple of 240 lines
+/// that covers a `windowPixelHeight` tall window (1 without a height).
+inline constexpr u32 getResolvedInternalScale(u32 setting, s32 windowPixelHeight) {
+    if (setting != autoInternalScale)
+        return setting;
+    if (windowPixelHeight <= 0)
+        return 1;
+    const u32 scale = static_cast<u32>((windowPixelHeight + 239) / 240);
+    return std::clamp(scale, 1u, maxInternalScale);
+}
+
+/// render.widescreen in effect: `setting` itself, or with automatic the display's aspect: 4:3 or taller is off, up to
+/// 16:10 is 16:9, wider is 21:9.
+inline constexpr Widescreen getResolvedWidescreen(Widescreen setting, double displayAspect) {
+    if (setting != Widescreen::automatic)
+        return setting;
+    if (displayAspect <= 4.0 / 3.0)
+        return Widescreen::off;
+    return displayAspect <= 1.6 ? Widescreen::wide16x9 : Widescreen::wide21x9;
+}
 
 /// Settings of the renderer (docs/settings.md, group render).
 struct RenderSettings {
@@ -200,8 +225,10 @@ struct Config {
     std::string settingsUnknown;  ///< TOML of settings file keys the table does not know, kept when it is written
     std::string settingsError;    ///< why the settings file was not read (its values are then the defaults)
     std::string migrated;   ///< what migrateOldData moved at startup, for the log; empty when nothing
-    DisplaySettings display;
-    RenderSettings render{.frameInterpolation = true};
+    DisplaySettings display{.screenFilter = ScreenFilter::sharpBilinear};
+    RenderSettings render{.internalScale = autoInternalScale, .dithering = Dithering::off,
+        .geometryPrecision = GeometryPrecision::subpixel, .textureFiltering = TextureFiltering::bilinear,
+        .frameInterpolation = true, .widescreen = Widescreen::automatic, .wideFov = 100};
     AudioSettings audio;
     InputSettings input;
     PlaySettings play;
