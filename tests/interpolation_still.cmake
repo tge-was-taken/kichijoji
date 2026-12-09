@@ -1,6 +1,7 @@
 # cmake -DSMT1= -DPNGCOUNT= -DSCRIPT= -DOUT= -P interpolation_still.cmake: stands still in the dungeon headless with frame
 # interpolation (vanilla+, 4:3 and 16:9) and checks that the images between frames show the same walls as the frames:
-# only the HUD's moving bar differs.
+# only the HUD's moving bar differs. Nearest textures are pinned: bilinear samples a small moving HUD element differently
+# between frames, which is unrelated to interpolation.
 foreach(aspect "off;320" "16:9;428")
     list(POP_FRONT aspect ratio width)
     string(REPLACE ":" "x" name "${ratio}")
@@ -8,7 +9,8 @@ foreach(aspect "off;320" "16:9;428")
     file(REMOVE_RECURSE "${dir}")
     file(MAKE_DIRECTORY "${dir}")
     execute_process(COMMAND "${SMT1}" --headless "--script=${SCRIPT}" --preset=vanilla+ --render.frame_interpolation=true
-        "--render.widescreen=${ratio}" --display.fps_cap=240 --dump-frame=300-301 --dump-screen --frames=302
+        "--render.widescreen=${ratio}" --render.texture_filtering=nearest --display.fps_cap=240 --dump-frame=300-301
+        --dump-screen --frames=302
         WORKING_DIRECTORY "${dir}" RESULT_VARIABLE failed OUTPUT_QUIET ERROR_QUIET)
     if(failed)
         message(FATAL_ERROR "kichijoji ${ratio}: ${failed}")
