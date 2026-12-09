@@ -4,8 +4,9 @@
     <style>
         .box { height: 368px; }
         #folder { color: #00a5ce; white-space: pre; overflow: hidden; }
-        #entries { height: 264px; overflow-y: auto; }
+        #entries { height: 264px; overflow-x: hidden; overflow-y: auto; }
         .folder { color: #b5b5b5; }
+        #entries .row { white-space: nowrap; overflow: hidden; }
         .help { display: none; }
     </style>
 </head>

@@ -1,4 +1,4 @@
-// The port's file browser, drawn with RmlUi in place of the OS file dialog. Its document is res/ui/files.rml.
+// The port's file browser for gamepads, drawn with RmlUi, and the OS file dialog. Its document is res/ui/files.rml.
 #include "file_browser.h"
 #include "log.h"
 #include "setup.h"
@@ -6,11 +6,31 @@
 #include <RmlUi/Core.h>
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <array>
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
 namespace smt {
+void showFileDialog(SDL_Window *window, const std::filesystem::path &folder, const char *filterName,
+    const char *extensions, const std::shared_ptr<FileDialogResult> &result) {
+    struct Request {
+        std::shared_ptr<FileDialogResult> result;
+        std::array<SDL_DialogFileFilter, 2> filters;
+    };
+    auto *request = new Request{result, {{{filterName, extensions}, {"All files", "*"}}}};
+    result->folder = folder.empty() ? std::string() : getUtf8Text(folder);
+    SDL_ShowOpenFileDialog([](void *data, const char *const *files, int) {
+        const std::unique_ptr<Request> request(static_cast<Request *>(data));
+        if (!files)
+            logWarning("%s: %s", __func__, SDL_GetError());
+        std::scoped_lock lock(request->result->mutex);
+        request->result->failed = !files;
+        request->result->file = files && *files ? getPathFromUtf8(*files) : std::filesystem::path();
+    }, request, window, request->filters.data(), static_cast<s32>(request->filters.size()),
+        result->folder.empty() ? nullptr : result->folder.c_str(), false);
+}
+
 std::vector<std::filesystem::path> getBrowserRoots() {
     std::vector<std::filesystem::path> roots;
 #ifdef _WIN32
@@ -95,18 +115,18 @@ void FileBrowser::list() {
             std::error_code typeError;
             if (it->is_directory(typeError))
                 folders.push_back(it->path());
-            else if (std::ranges::find(extensions, toLower(it->path().extension().string())) != extensions.end())
+            else if (std::ranges::find(extensions, toLower(getUtf8Text(it->path().extension()))) != extensions.end())
                 files.push_back(it->path());
         }
         if (error)
-            logWarning("%s: %s: %s", __func__, folder.string().c_str(), error.message().c_str());
-        const auto byName = [](const auto &a, const auto &b) { return toLower(a.filename().string()) < toLower(b.filename().string()); };
+            logWarning("%s: %s: %s", __func__, getUtf8Text(folder).c_str(), error.message().c_str());
+        const auto byName = [](const auto &a, const auto &b) { return toLower(getUtf8Text(a.filename())) < toLower(getUtf8Text(b.filename())); };
         std::ranges::sort(folders, byName);
         std::ranges::sort(files, byName);
         entries.insert(entries.end(), folders.begin(), folders.end());
         entries.insert(entries.end(), files.begin(), files.end());
     }
-    const std::string shown = folder.empty() ? "(drives)" : getTextTail(folder.string(), folderColumns);
+    const std::string shown = folder.empty() ? "(drives)" : getTextTail(getUtf8Text(folder), folderColumns);
     document->GetElementById("folder")->SetInnerRML(Rml::StringUtilities::EncodeRml(shown));
     Rml::Element *rows = document->GetElementById("entries");
     while (rows->GetNumChildren() > 0)
@@ -114,7 +134,7 @@ void FileBrowser::list() {
     for (std::size_t i = 0; i < entries.size(); ++i) {
         std::error_code error;
         const bool isFolder = folder.empty() || i == 0 || std::filesystem::is_directory(entries[i], error);
-        const std::string name = folder.empty() ? entries[i].string() : i == 0 ? ".." : entries[i].filename().string();
+        const std::string name = folder.empty() ? getUtf8Text(entries[i]) : i == 0 ? ".." : getUtf8Text(entries[i].filename());
         Rml::ElementPtr row = document->CreateElement("div");
         row->SetId(entryIdPrefix + std::to_string(i));
         row->SetClass("row", true);

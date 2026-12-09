@@ -1,6 +1,7 @@
 #pragma once
 #include "gpu.h"
 #include "types.h"
+#include <RmlUi/Core/ObserverPtr.h>
 #include <SDL3/SDL_events.h>
 #include <functional>
 #include <memory>
@@ -40,8 +41,9 @@ struct Ui {
     Rml::ElementDocument *loadDocument(const char *name);
     /// Calls `function` for each `type` event at `element`, or in the capture phase below it when `capture`.
     void listen(Rml::Element *element, const char *type, UiListener function, bool capture = false);
-    /// Passes keyboard, mouse and gamepad input to the documents: arrows, Tab and the d-pad move the focus, Enter,
-    /// Space and A press the focused element, Delete, Backspace and X send Delete. Opens gamepads as they are added.
+    /// Passes keyboard, text, mouse and gamepad input to the documents: arrows, Tab, Shift+Tab and the d-pad move the
+    /// focus, Enter, Space and A press the focused element, Delete, Backspace and X send Delete, a click or the wheel
+    /// goes to the element under the pointer. Keeps an element focused, and opens gamepads as they are added.
     void handleEvent(const SDL_Event &event);
     /// Repeats a held d-pad direction, updates and draws the documents, and presents them when there is a window.
     void draw();
@@ -57,11 +59,17 @@ struct Ui {
 
 private:
     void sendKey(s32 key);
+    /// A click on no focusable element focuses the document, where no key reaches an element: focus the last one again.
+    void keepFocus();
+    /// Tab and Shift+Tab: the next or previous element with tab-index auto in document order, wrapping. RmlUi's own
+    /// Shift+Tab finds a row before the elements inside it.
+    void moveTabFocus(bool back);
     /// Draws the documents' frame and presents it.
     void present();
     std::unique_ptr<UiInterfaces> interfaces;
     std::vector<std::unique_ptr<Rml::EventListener>> listeners;  ///< freed after Rml::Shutdown closes the documents
     std::vector<SDL_Gamepad *> gamepads;
+    Rml::ObserverPtr<Rml::Element> lastFocus;
     s32 heldButton = -1;  ///< SDL_GamepadButton of the held d-pad direction, -1 for none
     u64 nextRepeat = 0;   ///< SDL_GetTicks time of its next repeat
 };

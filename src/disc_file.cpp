@@ -30,7 +30,6 @@ constexpr u32 ecmEndCount = 0xFFFFFFFF;
 constexpr const char *damagedArchiveText = "The archive is damaged.";
 constexpr const char *unsupportedArchiveText = "This archive uses a compression the game can't read. Unpack it first.";
 constexpr const char *rarText = "RAR archives are not supported. Unpack it first.";
-constexpr const char *notDiscText = "This is not a PlayStation 1 disc.";
 constexpr const char *memoryText = "Not enough memory to read the disc.";
 
 enum class FileFormat : u8 { plain, zip, sevenZip, chd, ecm, rar };
@@ -147,7 +146,7 @@ FileFormat getFileFormat(Source &source) {
 
 std::string readWhole(Source &source, std::vector<u8> &bytes) {
     if (source.size() > maxImageBytes)
-        return notDiscText;
+        return notPs1DiscText;
     bytes.resize(static_cast<size_t>(source.size()));
     for (size_t at = 0; at < bytes.size();) {
         const size_t count = source.read(at, bytes.data() + at, std::min(readChunkBytes, bytes.size() - at));
@@ -213,7 +212,7 @@ public:
 
     std::string extract(const ArchiveEntry &entry, std::vector<u8> &bytes) {
         if (entry.size > maxImageBytes)
-            return notDiscText;
+            return notPs1DiscText;
         return format == FileFormat::zip ? extractZip(entry, bytes) : extractSevenZip(entry, bytes);
     }
 
@@ -299,7 +298,7 @@ private:
             return {};
         const u64 folderSize = SzAr_GetFolderUnpackSize(&sevenZip.db, folder);
         if (folderSize > 2 * maxImageBytes)
-            return notDiscText;
+            return notPs1DiscText;
         bytes.resize(static_cast<size_t>(folderSize));
         const SRes result = SzAr_DecodeFolder(&sevenZip.db, folder, &look.vt, sevenZip.dataPos, bytes.data(), bytes.size(),
             &sevenZipAlloc);
@@ -416,17 +415,22 @@ std::string readChd(Source &source, std::vector<u8> &bytes) {
         error = chd_get_metadata(chd.get(), CDROM_TRACK_METADATA_TAG, 0, metadata.data(), metadata.size() - 1, &length, nullptr, nullptr);
     if (error != CHDERR_NONE || header->hunkbytes % chdFrameBytes != 0 || header->hunkbytes == 0) {
         logError("%s: no CD track: %s", __func__, chd_error_string(error));
-        return notDiscText;
+        return notPs1DiscText;
     }
     const std::string_view text(metadata.data(), std::min<size_t>(length, metadata.size() - 1));
     const std::string_view type = getMetadataValue(text, "TYPE:"), framesText = getMetadataValue(text, "FRAMES:");
     u32 frames = 0;
     std::from_chars(framesText.data(), framesText.data() + framesText.size(), frames);
-    // Track 1 is the data track; the image is its sectors as a bin (raw) or an iso holds them.
-    const u32 sectorBytes = type == "MODE1_RAW" || type == "MODE2_RAW" ? rawSectorBytes : type == "MODE1" ? 2048 : 0;
+    // Track 1 is the data track; the image is its sectors as a bin (raw) or an iso holds them. Raw mode 1 is another
+    // console's disc: the PlayStation's data sectors are mode 2.
+    if (type == "MODE1_RAW") {
+        logError("%s: track 1: %.*s", __func__, static_cast<int>(text.size()), text.data());
+        return notPs1DiscText;
+    }
+    const u32 sectorBytes = type == "MODE2_RAW" ? rawSectorBytes : type == "MODE1" ? 2048 : 0;
     if (sectorBytes == 0 || frames == 0 || static_cast<u64>(frames) * sectorBytes > maxImageBytes) {
         logError("%s: track 1: %.*s", __func__, static_cast<int>(text.size()), text.data());
-        return notDiscText;
+        return notPs1DiscText;
     }
     const u32 framesPerHunk = header->hunkbytes / chdFrameBytes;
     std::vector<u8> hunk(header->hunkbytes);
@@ -470,7 +474,7 @@ std::string readEcm(Source &source, std::vector<u8> &bytes) {
         const size_t start = bytes.size();
         if (type == 0) {
             if (start + count > maxImageBytes)
-                return notDiscText;
+                return notPs1DiscText;
             bytes.resize(start + static_cast<size_t>(count));
             if (!reader.read(bytes.data() + start, static_cast<size_t>(count)))
                 return damagedText;
@@ -478,7 +482,7 @@ std::string readEcm(Source &source, std::vector<u8> &bytes) {
             const auto sectorType = static_cast<EcmSectorType>(type);
             const u32 outBytes = sectorType == EcmSectorType::modeOne ? rawSectorBytes : modeTwoBytes;
             if (start + count * outBytes > maxImageBytes)
-                return notDiscText;
+                return notPs1DiscText;
             for (u64 i = 0; i < count; ++i) {
                 const bool read = sectorType == EcmSectorType::modeOne ? reader.read(&sector[0x0C], 3) && reader.read(&sector[0x10], 0x800)
                     : reader.read(&sector[0x14], sectorType == EcmSectorType::modeTwoFormOne ? 0x804 : 0x918);

@@ -166,6 +166,17 @@ void offerUnknownDisc(SetupScreenState &state) {
     state.message += " Choose Start again to use it anyway.";
 }
 
+std::filesystem::path getTypedPath(std::string_view text) {
+    const auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+    while (!text.empty() && isSpace(text.front()))
+        text.remove_prefix(1);
+    while (!text.empty() && isSpace(text.back()))
+        text.remove_suffix(1);
+    if (text.size() >= 2 && (text.front() == '"' || text.front() == '\'') && text.back() == text.front())
+        text = text.substr(1, text.size() - 2);
+    return getPathFromUtf8(text);
+}
+
 std::string getTextTail(std::string_view text, size_t columns) {
     if (text.size() <= columns)
         return std::string(text);

@@ -93,6 +93,7 @@ constexpr InstalledFile installedFiles[] = {
         "156369a9ffcb3cf337488d8672b507f75c52eff4b800aaf884c138e3ad617b31"},
 };
 constexpr u32 hashChunkBytes = 1 << 20;
+constexpr const char *notGameText = "This is not the SMT1 (PlayStation 1) disc.";
 constexpr const char *isoText = "The movies are missing. Use the .cue or .bin, not an .iso.";
 
 std::string_view getExpectedHash(std::string_view name, DiscVersion version) {
@@ -128,8 +129,11 @@ std::string DiscImage::open(std::vector<u8> image) {
         const std::size_t at = static_cast<std::size_t>(volumeDescriptorLba) * stride + (raw ? rawDataOffset : 0);
         return at + sectorBytes <= bytes.size() ? std::vector<u8>(bytes.begin() + at, bytes.begin() + at + sectorBytes) : std::vector<u8>();
     }();
-    if (descriptor.empty() || descriptor[0] != 1 || std::memcmp(&descriptor[1], "CD001", 5) != 0)
-        return "This is not a PlayStation 1 disc.";
+    constexpr u32 headerModeOffset = 15;
+    const bool modeOne = raw && bytes.size() > volumeDescriptorLba * rawSectorBytes + headerModeOffset &&
+        bytes[volumeDescriptorLba * rawSectorBytes + headerModeOffset] == 1;
+    if (modeOne || descriptor.empty() || descriptor[0] != 1 || std::memcmp(&descriptor[1], "CD001", 5) != 0)
+        return notPs1DiscText;
     const u32 rootLba = readU32(descriptor, 156 + 2), rootSize = readU32(descriptor, 156 + 10);
     std::vector<u8> directory;
     for (u32 sector = 0; sector < (rootSize + sectorBytes - 1) / sectorBytes; ++sector) {
@@ -298,6 +302,12 @@ std::string extractDisc(const SetupInput &input, const std::filesystem::path &ou
     DiscImage image;
     if (const std::string error = image.open(std::move(bytes)); !error.empty())
         return error;
+    const std::vector<u8> config = image.readFile("SYSTEM.CNF");
+    const std::string configText(config.begin(), config.end());
+    if (configText.find("BOOT") == std::string::npos)
+        return notPs1DiscText;
+    if (configText.find(bootName) == std::string::npos)
+        return notGameText;
     if (input.patch.empty() && imageVersion == DiscVersion::unknown) {
         if (!image.raw)
             return isoText;
@@ -305,11 +315,9 @@ std::string extractDisc(const SetupInput &input, const std::filesystem::path &ou
         if (!input.allowUnknownDisc)
             return unknownDiscText;
     }
-    const std::vector<u8> config = image.readFile("SYSTEM.CNF");
-    const std::string configText(config.begin(), config.end());
     const std::vector<u8> exe = image.readFile(bootName), dataBin = image.readFile("DATA.BIN");
-    if (configText.find(bootName) == std::string::npos || exe.empty() || dataBin.empty())
-        return "This is not the SMT1 (PlayStation 1) disc.";
+    if (exe.empty() || dataBin.empty())
+        return notGameText;
     version = getDiscVersion(exe, dataBin);
     if (version == DiscVersion::unknown) {
         logError("%s: %s sha256 %s, DATA.BIN sha256 %s", __func__, bootName, getSha256(exe).c_str(), getSha256(dataBin).c_str());
@@ -351,7 +359,7 @@ std::string extractDisc(const SetupInput &input, const std::filesystem::path &ou
     for (u32 i = 0; i < std::size(overlayIds) && written; ++i) {
         const std::span<const u8> overlay = getDataBinEntry(exe, dataBin, i);
         if (overlay.size() < 4 || readU32(overlay, 0) != overlayIds[i])
-            return "This is not the SMT1 (PlayStation 1) disc.";
+            return notGameText;
         char name[16];
         std::snprintf(name, sizeof name, "data%04u.bin", i);
         written = write(name, overlay, static_cast<u32>(overlay.size()), sectorBytes);

@@ -105,6 +105,21 @@ struct UiSystem final : Rml::SystemInterface {
             logDebug("rmlui: %s", message.c_str());
         return true;
     }
+    void SetClipboardText(const Rml::String &text) override { SDL_SetClipboardText(text.c_str()); }
+    void GetClipboardText(Rml::String &text) override {
+        char *clipboard = SDL_GetClipboardText();
+        text = clipboard ? clipboard : "";
+        SDL_free(clipboard);
+    }
+    void ActivateKeyboard(Rml::Vector2f, float) override {
+        if (window)
+            SDL_StartTextInput(window);
+    }
+    void DeactivateKeyboard() override {
+        if (window)
+            SDL_StopTextInput(window);
+    }
+    SDL_Window *window = nullptr;
 };
 
 struct Geometry {
@@ -398,7 +413,10 @@ Rml::Input::KeyIdentifier getKey(SDL_Keycode key) {
     case SDLK_END: return Rml::Input::KI_END;
     case SDLK_PAGEUP: return Rml::Input::KI_PRIOR;
     case SDLK_PAGEDOWN: return Rml::Input::KI_NEXT;
-    default: return Rml::Input::KI_UNKNOWN;
+    default:
+        if (key >= SDLK_A && key <= SDLK_Z)
+            return static_cast<Rml::Input::KeyIdentifier>(Rml::Input::KI_A + (key - SDLK_A));
+        return Rml::Input::KI_UNKNOWN;
     }
 }
 
@@ -438,14 +456,17 @@ SDL_Rect getPictureRect(s32 width, s32 height) {
 }
 
 struct UiInterfaces {
-    explicit UiInterfaces(Gpu &gpu) : render(gpu.device) { render.gpu = &gpu; }
+    UiInterfaces(Gpu &gpu, SDL_Window *window) : render(gpu.device) {
+        render.gpu = &gpu;
+        system.window = window;
+    }
     EmbeddedFiles files;
     UiSystem system;
     GpuRender render;
     SDL_Rect picture{0, 0, uiWidth, uiHeight};  ///< where the last present put the target in the window, in pixels
 };
 
-Ui::Ui(Gpu &gpu, SDL_Window *window) : gpu(gpu), window(window), interfaces(std::make_unique<UiInterfaces>(gpu)) {
+Ui::Ui(Gpu &gpu, SDL_Window *window) : gpu(gpu), window(window), interfaces(std::make_unique<UiInterfaces>(gpu, window)) {
     gpu.addUser({[](void *self) { static_cast<Ui *>(self)->releaseDevice(); },
         [](void *self) { static_cast<Ui *>(self)->restoreDevice(); }, this});
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
@@ -465,6 +486,7 @@ Ui::Ui(Gpu &gpu, SDL_Window *window) : gpu(gpu), window(window), interfaces(std:
 
 Ui::~Ui() {
     gpu.removeUser(this);
+    lastFocus.reset();
     Rml::Shutdown();
     interfaces->render.releaseUnused();
     for (SDL_Gamepad *gamepad : gamepads)
@@ -501,7 +523,10 @@ void Ui::handleEvent(const SDL_Event &event) {
     };
     switch (event.type) {
     case SDL_EVENT_KEY_DOWN:
-        context->ProcessKeyDown(getKey(event.key.key), getKeyModifiers(event.key.mod));
+        if (event.key.key == SDLK_TAB)
+            moveTabFocus((event.key.mod & SDL_KMOD_SHIFT) != 0);
+        else
+            context->ProcessKeyDown(getKey(event.key.key), getKeyModifiers(event.key.mod));
         break;
     case SDL_EVENT_KEY_UP:
         context->ProcessKeyUp(getKey(event.key.key), getKeyModifiers(event.key.mod));
@@ -522,8 +547,21 @@ void Ui::handleEvent(const SDL_Event &event) {
             context->ProcessMouseButtonUp(button, 0);
         break;
     }
-    case SDL_EVENT_MOUSE_WHEEL: context->ProcessMouseWheel(Rml::Vector2f{event.wheel.x, -event.wheel.y}, 0); break;
+    case SDL_EVENT_MOUSE_WHEEL: {
+        const SDL_Point at = toUi(event.wheel.mouse_x, event.wheel.mouse_y);
+        context->ProcessMouseMove(at.x, at.y, 0);
+        context->ProcessMouseWheel(Rml::Vector2f{event.wheel.x, -event.wheel.y}, 0);
+        break;
+    }
+    case SDL_EVENT_TEXT_INPUT:
+        if (event.text.text)
+            context->ProcessTextInput(event.text.text);
+        break;
     case SDL_EVENT_WINDOW_MOUSE_LEAVE: context->ProcessMouseLeave(); break;
+    case SDL_EVENT_DROP_COMPLETE:
+        if (window)
+            SDL_RaiseWindow(window);
+        break;
     case SDL_EVENT_GAMEPAD_ADDED:
         if (SDL_Gamepad *gamepad = SDL_OpenGamepad(event.gdevice.which))
             gamepads.push_back(gamepad);
@@ -556,6 +594,44 @@ void Ui::handleEvent(const SDL_Event &event) {
         break;
     default: break;
     }
+    keepFocus();
+}
+
+void Ui::moveTabFocus(bool back) {
+    Rml::Element *focus = context->GetFocusElement();
+    Rml::ElementDocument *document = focus ? focus->GetOwnerDocument() : nullptr;
+    if (!document)
+        return;
+    std::vector<Rml::Element *> elements;
+    const auto collect = [&](this const auto &self, Rml::Element *parent) -> void {
+        for (s32 i = 0; i < parent->GetNumChildren(); ++i) {
+            Rml::Element *child = parent->GetChild(i);
+            if (!child->IsVisible())
+                continue;
+            if (child->GetComputedValues().tab_index() == Rml::Style::TabIndex::Auto)
+                elements.push_back(child);
+            self(child);
+        }
+    };
+    collect(document);
+    if (elements.empty())
+        return;
+    const auto at = std::ranges::find(elements, focus);
+    const s32 count = static_cast<s32>(elements.size());
+    s32 next = back ? count - 1 : 0;
+    if (at != elements.end())
+        next = (static_cast<s32>(at - elements.begin()) + (back ? count - 1 : 1)) % count;
+    elements[static_cast<size_t>(next)]->Focus(true);
+}
+
+void Ui::keepFocus() {
+    Rml::Element *focus = context->GetFocusElement();
+    if (focus && focus != focus->GetOwnerDocument()) {
+        lastFocus = focus->GetObserverPtr();
+        return;
+    }
+    if (lastFocus && lastFocus->IsVisible(true) && (!focus || lastFocus->GetOwnerDocument() == focus->GetOwnerDocument()))
+        lastFocus->Focus();
 }
 
 void Ui::draw() {

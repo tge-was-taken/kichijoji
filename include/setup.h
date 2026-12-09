@@ -54,6 +54,8 @@ struct SetupScreenState {
 void addSetupFile(SetupScreenState &state, const std::filesystem::path &file);
 /// When `state.message` says the disc matched no known copy (and there is no patch), lets a second Start use it.
 void offerUnknownDisc(SetupScreenState &state);
+/// @return the path typed or pasted as `text`, without the spaces and quotes around it
+std::filesystem::path getTypedPath(std::string_view text);
 /// @return `text`, or "..." and its last characters when it is longer than `columns`
 std::string getTextTail(std::string_view text, size_t columns);
 
@@ -62,7 +64,8 @@ std::string getTextTail(std::string_view text, size_t columns);
 struct SetupScreen {
     /// Shows the document with `input`, `problem` as the message, and `disc` as the folder to set up.
     SetupScreen(Ui &ui, const SetupInput &input, const std::string &problem, const std::filesystem::path &disc);
-    /// Passes input to an open dialog or file browser; handles dropped files and quit; passes the rest to the document unless setup runs.
+    /// Passes input to an open dialog or file browser; handles dropped files and quit; passes the rest to the document
+    /// unless setup runs.
     void handleEvent(const SDL_Event &event);
     /// Takes the setup's result when it is done and shows the state in the document.
     void update();
@@ -77,8 +80,19 @@ struct SetupScreen {
     std::unique_ptr<DialogScreen> dialog;  ///< an error over the document, which takes the input while open
     std::unique_ptr<FileBrowser> browser;  ///< the file browser of browserRow over the document, which takes the input
     SetupRow browserRow = SetupRow::image;
+    std::shared_ptr<FileDialogResult> fileDialog;  ///< the OS file dialog of browserRow while it is open
+    std::optional<SetupRow> editingRow;            ///< the row whose path is being typed in its text field
+    bool selectText = false;                       ///< the next update selects the text field's path, to type over
     /// Opens the file browser for the image or patch row, in the folder of its file.
     void openBrowser(SetupRow row);
+    /// Opens the OS file dialog for the image or patch row; the file browser when there is none.
+    void openFileDialog(SetupRow row);
+    /// Sets the image or patch row's file, and clears the message.
+    void setFile(SetupRow row, const std::filesystem::path &file);
+
+private:
+    std::filesystem::path getStartFolder(SetupRow row) const;
+    void finishEditing(bool keep);
 };
 /// Shows the setup screen until the disc folder is ready (true) or the player quits (false).
 bool runSetupScreen(const Config &config, const std::string &problem);

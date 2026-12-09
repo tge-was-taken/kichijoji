@@ -49,9 +49,16 @@ h1 {
     border-color: #6b7373 #101818;
     decorator: vertical-gradient(#4a5252 #293131);
 }
+.row:hover { border-color: #6b7373 #101818; decorator: vertical-gradient(#3a4242 #293131); }
 body.busy .row:focus { color: #b5b5b5; border-color: #636b6b #081818; decorator: none; }
 .value { color: #00a5ce; }
 .unset { color: #6b7373; }
 .label { display: inline-block; width: 128px; }
 .switch { display: inline-block; width: 160px; }
 .about { margin: 2px 0 8px 16px; }
+/* A scrollbar's width is auto otherwise, which takes the whole width from the content beside it. */
+scrollbarvertical { width: 8px; margin-left: 2px; }
+scrollbarhorizontal { height: 8px; margin-top: 2px; }
+slidertrack { background-color: #212929; }
+sliderbar { min-width: 16px; min-height: 16px; background-color: #6b7373; }
+sliderbar:hover, sliderbar:active { background-color: #b58439; }
