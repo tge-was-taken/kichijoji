@@ -573,3 +573,17 @@ TEST_CASE("the version text is fixed in headless runs") {
     setFixedVersion(false);
     CHECK(std::string(smtGetVersionText()) != "0.0.0");
 }
+
+TEST_CASE("render auto settings resolve from the window and display") {
+    CHECK(getResolvedWidescreen(Widescreen::automatic, 4.0 / 3.0) == Widescreen::off);
+    CHECK(getResolvedWidescreen(Widescreen::automatic, 5.0 / 4.0) == Widescreen::off);
+    CHECK(getResolvedWidescreen(Widescreen::automatic, 16.0 / 10.0) == Widescreen::wide16x9);
+    CHECK(getResolvedWidescreen(Widescreen::automatic, 3840.0 / 2160.0) == Widescreen::wide16x9);
+    CHECK(getResolvedWidescreen(Widescreen::automatic, 3440.0 / 1440.0) == Widescreen::wide21x9);
+    CHECK(getResolvedWidescreen(Widescreen::wide21x9, 4.0 / 3.0) == Widescreen::wide21x9);
+    CHECK(getResolvedInternalScale(autoInternalScale, 2160) == 8);
+    CHECK(getResolvedInternalScale(autoInternalScale, 1439) == 6);
+    CHECK(getResolvedInternalScale(autoInternalScale, 1080) == 5);
+    CHECK(getResolvedInternalScale(autoInternalScale, 0) == 1);
+    CHECK(getResolvedInternalScale(3, 2160) == 3);
+}

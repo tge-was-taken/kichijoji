@@ -168,7 +168,7 @@ Item 2a: frame interpolation and widescreen (RENDER page, preview live, applied 
 | Key | Values |
 |---|---|
 | render.frame_interpolation | false (original), true (vanilla+): images between the game's frames, up to display.fps_cap; adds a few ms of delay (below) |
-| render.widescreen | off (original), auto (vanilla+): matches the display's aspect, 4:3 or taller is off, up to 16:10 is 16:9, wider is 21:9; 16:9 (428x240), 21:9 (560x240) |
+| render.widescreen | off (original), auto (vanilla+): matches the display's aspect, 4:3 or taller is off, up to 2:1 is 16:9, wider is 21:9; 16:9 (428x240), 21:9 (560x240) |
 | render.wide_fov | percent 70..100 step 5, 100 with both presets (85 for a bare renderer): the 3D field of view with widescreen on |
 
 - Kept frames (`src/redraw.cpp`): a fill of at least 256x224 (the game's ClearImage of the back buffer) starts one;
