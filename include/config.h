@@ -96,13 +96,13 @@ inline constexpr u32 getResolvedInternalScale(u32 setting, s32 windowPixelHeight
 }
 
 /// render.widescreen in effect: `setting` itself, or with automatic the display's aspect: 4:3 or taller is off, up to
-/// 16:10 is 16:9, wider is 21:9.
+/// 2:1 is 16:9, wider is 21:9.
 inline constexpr Widescreen getResolvedWidescreen(Widescreen setting, double displayAspect) {
     if (setting != Widescreen::automatic)
         return setting;
     if (displayAspect <= 4.0 / 3.0)
         return Widescreen::off;
-    return displayAspect <= 1.6 ? Widescreen::wide16x9 : Widescreen::wide21x9;
+    return displayAspect <= 2.0 ? Widescreen::wide16x9 : Widescreen::wide21x9;
 }
 
 /// Settings of the renderer (docs/settings.md, group render).
