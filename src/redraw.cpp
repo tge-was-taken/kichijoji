@@ -332,15 +332,17 @@ VramRect Redraw::addCopy(const VramRect &source, const VramRect &dest) {
     if (!wideMargin || !frame || !frame->clean || frame->area.w != static_cast<s32>(screenWidth) ||
         frame->area.h < static_cast<s32>(screenHeight) || !contains(frame->area, source))
         return {};
-    // Where it reaches the frame art, it takes the wide picture out to its edge.
+    // Where it reaches the frame art, it takes the wide picture out to the frame art's wide place.
     const s32 left = source.x - frame->area.x, right = left + source.w;
-    const s32 wideLeft = left <= frameArtWidth ? 0 : left + wideMargin;
-    const s32 wideRight = right >= frame->area.w - frameArtWidth ? frame->area.w + 2 * wideMargin : right + wideMargin;
+    const s32 wideLeft = left <= frameArtWidth ? left + wideMargin - map.hudMargin : left + wideMargin;
+    const s32 wideRight =
+        right >= frame->area.w - frameArtWidth ? right + wideMargin + map.hudMargin : right + wideMargin;
     ScreenCopy copy;
     copy.dest = dest;
     copy.wide = {wideLeft, source.y - frame->area.y, wideRight - wideLeft, source.h};
     copy.toWideX = left + wideMargin - dest.x;
     copy.toWideY = source.y - frame->area.y - dest.y;
+    copy.frame = frame->serial;
     std::erase_if(copies, [&](const ScreenCopy &other) { return intersects(other.wide, copy.wide); });
     copies.push_back(copy);
     return copy.wide;
@@ -374,6 +376,7 @@ void Redraw::findCopy(KeptDraw &draw, std::span<const u32> words) const {
             draw.copyX = baseX + copy.toWideX;
             draw.copyY = baseY + copy.toWideY;
             draw.copyWide = copy.wide;
+            draw.copyFrame = copy.frame;
             return;
         }
 }
@@ -397,6 +400,7 @@ void Redraw::keepFill(const VramRect &rect, u16 color, u32 entry) {
 
 void Redraw::keepDraw(const DrawState &before, std::span<const u32> words, const Command &command,
     const ScreenTable *table, u32 entry) {
+    dropCopies(command.bounds);
     KeptFrame *frame = getCurrent();
     if (!frame || !frame->clean)
         return;
@@ -848,6 +852,67 @@ VramRect Redraw::buildImage(const KeptFrame &kept, u32 from, float t, bool moved
         }
         addSpan(below ? entry : draw.entry, key, first);
     };
+    // A draw of a screen copy continues past the 4:3 picture's edges with the wide copy's pixels: a quad each side
+    // that reaches a wide edge of the copy, with the draw's texture mapping (an axis aligned rectangle).
+    const auto addCopySides = [&](const KeptDraw &draw) {
+        const std::span<const u32> drawn(frame->words.data() + draw.firstWord, draw.wordCount);
+        const VertexWords vertexWords = getVertexWords(drawn);
+        if (vertexWords.count != 4)
+            return;
+        std::array<s32, 4> x{}, y{}, u{}, v{};
+        for (u32 k = 0; k < 4; ++k) {
+            const u32 at = vertexWords.index[k];
+            x[k] = extendCoord(drawn[at]) + draw.state.offsetX - originX;
+            y[k] = extendCoord(drawn[at] >> 16);
+            u[k] = static_cast<s32>(drawn[at + 1] & 0xFF) + draw.copyX;
+            v[k] = static_cast<s32>(drawn[at + 1] >> 8 & 0xFF) + draw.copyY;
+        }
+        if (y[0] != y[1] || y[2] != y[3] || x[0] != x[2] || x[1] != x[3] || u[0] != u[2] || u[1] != u[3] ||
+            v[0] != v[1] || v[2] != v[3] || x[1] <= x[0] || u[1] <= u[0])
+            return;
+        const float slope = static_cast<float>(u[1] - u[0]) / static_cast<float>(x[1] - x[0]);
+        const s32 wideLeft = draw.copyWide.x, wideRight = draw.copyWide.x + draw.copyWide.w;
+        const u32 page = drawn[vertexWords.index[1] + 1] >> 16;
+        // One piece from target x `left` to `right`, texels from `uLeft` to `uRight` of the wide copy.
+        const auto addPiece = [&](s32 left, s32 right, s32 uLeft, s32 uRight) {
+            uLeft = std::clamp(uLeft, 0, static_cast<s32>(targetWidth) - 1);
+            uRight = std::clamp(uRight, 0, static_cast<s32>(targetWidth) - 1);
+            if (right <= left || uRight < uLeft)
+                return;
+            const s32 base = uLeft / 64 * 64;
+            const u32 pagePiece = (page & ~0x1Fu) | static_cast<u32>(base / 64);
+            const s32 vx = left + originX, wx = right + originX;
+            const u32 words[] = {drawn[0], packPoint(vx, y[0]), (drawn[vertexWords.index[0] + 1] & 0xFFFF0000u) |
+                static_cast<u32>(uLeft - base) | static_cast<u32>(v[0]) << 8, packPoint(wx, y[0]),
+                pagePiece << 16 | static_cast<u32>(uRight - base) | static_cast<u32>(v[0]) << 8, packPoint(vx, y[2]),
+                static_cast<u32>(uLeft - base) | static_cast<u32>(v[2]) << 8, packPoint(wx, y[2]),
+                static_cast<u32>(uRight - base) | static_cast<u32>(v[2]) << 8};
+            DrawState state = draw.state;
+            state.offsetX = 0;
+            state.left = originX;
+            state.right = originX + static_cast<s32>(targetWidth) - 1;
+            command = {};
+            if (!decodeCommand(state, words, command, error) || command.vertices.empty())
+                return;
+            const u32 first = static_cast<u32>(vertices.size());
+            vertices.insert(vertices.end(), command.vertices.begin(), command.vertices.end());
+            DrawKey key = command.key;
+            key.blend = draw.blend;
+            key.texelBlend = draw.texelBlend;
+            key.area.x -= originX;
+            key.area.y -= originY;
+            key.wideCopy = true;
+            addSpan(draw.entry, key, first);
+        };
+        if (wideLeft < u[0]) {
+            const s32 width = static_cast<s32>(std::lround(static_cast<float>(u[0] - wideLeft) / slope));
+            addPiece(x[0] - width, x[0], u[0] - static_cast<s32>(std::lround(static_cast<float>(width) * slope)), u[0]);
+        }
+        if (wideRight - 1 > u[1]) {
+            const s32 width = static_cast<s32>(std::lround(static_cast<float>(wideRight - 1 - u[1]) / slope));
+            addPiece(x[1], x[1] + width, u[1], u[1] + static_cast<s32>(std::lround(static_cast<float>(width) * slope)));
+        }
+    };
     // Pieces of a moved 3D polygon clipped at the guard band: GT3 words and their points.
     std::array<std::array<u32, 9>, maxClipPoints - 2> pieceWords{};
     std::array<std::array<ScreenPoint, 3>, maxClipPoints - 2> piecePoints{};
@@ -1059,6 +1124,8 @@ VramRect Redraw::buildImage(const KeptFrame &kept, u32 from, float t, bool moved
             }
         }
         addKeptDraw(i, nullptr, draw.entry);
+        if (draw.copied && wide3d && targetWidth > screenWidth && wideFrames[draw.copyFrame % 2] == draw.copyFrame)
+            addCopySides(draw);
     }
     if (pieces.size() > spans.size() - startSpan) {
         std::ranges::stable_sort(pieces, {}, &Piece::span);

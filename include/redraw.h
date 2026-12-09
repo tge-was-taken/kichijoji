@@ -33,10 +33,11 @@ struct KeptDraw {
     bool texelBlend = false;
     s32 moveX = 0, moveY = 0;  ///< 2D: its move since the last frame, used for the images between them
     /// Samples a screen copy (ScreenCopy): its texel at VRAM x, y is the wide copy's at x + copyX, y + copyY, and the
-    /// copy holds `copyWide` of the wide picture (target pixels).
+    /// copy holds `copyWide` of the wide picture (target pixels) of kept frame `copyFrame`.
     bool copied = false;
     s32 copyX = 0, copyY = 0;
     VramRect copyWide;
+    u64 copyFrame = 0;
 };
 
 /// A copy the game made of a wide frame's pixels into VRAM (the dream's haze takes the 3D view's pixels and draws them
@@ -46,6 +47,7 @@ struct ScreenCopy {
     VramRect dest;  ///< in VRAM
     VramRect wide;  ///< in target pixels at 1x, also its place in the wide copy
     s32 toWideX = 0, toWideY = 0;  ///< a VRAM pixel of `dest` plus these is its place in the wide copy
+    u64 frame = 0;  ///< the kept frame copied
 };
 
 /// A frame drawn into one area of VRAM after a fill of all of it (the game's ClearImage of the back buffer).

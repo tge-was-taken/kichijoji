@@ -21,7 +21,7 @@ cbuffer Batch : register(b0, space3)
     uint texels;     // 0: all, 1: only those without the STP bit, 2: only those with it, 3: all, only STP ones blend
     uint scale;      // texture pixels per VRAM pixel
     uint trueColor;  // 8-bit color without dither, else 5-bit color dithered where the draw asks
-    uint pad;
+    uint scaledTexels;  // the texels are at `scale` in both textures (a wide copy), not 1x in texelVram
     int2 origin;     // the target's top left in VRAM pixels
 };
 
@@ -46,6 +46,8 @@ struct Texel
 // The color of a VRAM pixel's top left texture pixel, from the 1x copy.
 uint4 readTexelColor(int2 position)
 {
+    if (scaledTexels != 0)
+        return readColor(position, int2(0, 0), scale);
     return getColor(texelVram.Load(int3(position & int2(1023, 511), 0)));
 }
 

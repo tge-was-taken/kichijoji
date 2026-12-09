@@ -1219,6 +1219,7 @@ void Renderer::recordFill(const VramRect &rect, u16 color) {
     addDraw(quad, key, rect);
     submitFilled.setInside(rect);
     if (keepsFrames()) {
+        redraw->dropCopies(rect);
         if (rect.w >= keptFrameMinWidth && rect.h >= keptFrameMinHeight)
             redraw->startFrame(rect, color, runStart);
         else
@@ -1266,8 +1267,16 @@ void Renderer::recordTransfer(Transfer &&transfer) {
     if (transfer.kind == Transfer::Kind::copy)
         recordSampleChange(sampleStaleCells.take(transfer.source));
     sampleStaleCells.set(transfer.rect);
-    if (keepsFrames())
+    if (keepsFrames()) {
         redraw->spoil(transfer.rect);
+        if (transfer.kind == Transfer::Kind::copy) {
+            transfer.wideRect = redraw->addCopy(transfer.source, transfer.rect);
+            if (transfer.wideRect.w > 0)
+                transfer.wideSerial = redraw->serial;
+        } else {
+            redraw->dropCopies(transfer.rect);
+        }
+    }
     transfers.push_back(std::move(transfer));
     runStart = static_cast<u32>(entries.size());
 }
@@ -1377,8 +1386,10 @@ bool Renderer::restoreVramSnapshot(std::span<const u16> cpuCopy, const CellMask 
     runStart = static_cast<u32>(entries.size());
     sampleStaleCells.set(all);
     submitRecord.repeatable = false;
-    if (keepsFrames())
+    if (keepsFrames()) {
         redraw->spoil(all);
+        redraw->dropCopies(all);
+    }
     return true;
 }
 
