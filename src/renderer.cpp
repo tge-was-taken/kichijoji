@@ -1447,7 +1447,10 @@ void Renderer::drawSync() {
     ScreenTable &table = getGte().screenTable;
     table.setEnabled(usesScreenTable(settings));
     getGte().viewPercent = getViewPercent(settings);
-    ++table.frame;
+    if (primitives != tablePrimitives) {
+        tablePrimitives = primitives;
+        ++table.frame;
+    }
 }
 
 void Renderer::requestSettings(const RenderSettings &next) {

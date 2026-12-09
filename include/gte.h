@@ -72,7 +72,7 @@ struct ScreenTable {
     };
     static constexpr u32 size = 1u << 16;
     std::vector<Entry> entries;
-    u32 frame = 1;  ///< the renderer's frame count; entries older than the previous frame are stale
+    u32 frame = 1;  ///< DrawSyncs that followed draws; entries older than the previous frame are stale
     /// A range whose words each have their own entry, apart from the direct mapped ones (near_clip.cpp's hidden pieces).
     GameAddr rangeStart = 0;
     std::vector<Entry> range;

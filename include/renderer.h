@@ -484,6 +484,8 @@ private:
     bool submitStopping = false;
     /// The display's vblanks at drawSync: the take's frame time, as the game may reach its next VSync first.
     u32 queuedVblanks = 0;
+    /// `primitives` at the screen table's last frame: a DrawSync after no draws (a LoadImage's) is not a frame.
+    u64 tablePrimitives = 0;
     std::thread submitThread;
     void runSubmitThread();
     void stopSubmitThread();

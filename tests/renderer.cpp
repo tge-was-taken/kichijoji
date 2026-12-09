@@ -801,10 +801,18 @@ TEST_CASE("polygon vertices take the screen table's sub-pixel points while the w
     CHECK(scene.read(110, 15) == 0);
     // Points from two frames before are not used.
     const GameAddr old = addQuad(200, 200);
+    const GameAddr flat = scene.packets.add({0x280000FF, getXy(0, 30), getXy(5, 30), getXy(0, 35), getXy(5, 35)});
     scene.sync();
+    scene.renderer->drawPacket(flat);
     scene.sync();
     scene.renderer->drawPacket(old);
     CHECK(scene.renderer->gtePoints == 4);
+    // A DrawSync with no draws since the one before (a LoadImage's wait) does not age them.
+    const GameAddr loaded = addQuad(200, 200);
+    scene.sync();
+    scene.sync();
+    scene.renderer->drawPacket(loaded);
+    CHECK(scene.renderer->gtePoints == 8);
 }
 
 TEST_CASE("sub-pixel meshes that meet on whole pixels leave no gap between them") {
