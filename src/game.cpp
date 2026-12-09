@@ -185,7 +185,7 @@ extern "C" [[gnu::weak]] smt::s32 smtGetWideMargin() { return 0; }
 extern "C" [[gnu::weak]] void smtAddWideRange(smt::u32, smt::u32) {}
 extern "C" [[gnu::weak]] void smtAddWidePanel(smt::u32, smt::u32) {}
 extern "C" [[gnu::weak]] void smtAddWideSpreadRange(smt::u32, smt::u32) {}
-extern "C" [[gnu::weak]] void smtAddWideFrameRange(smt::u32, smt::u32, smt::s32, smt::u32) {}
+extern "C" [[gnu::weak]] void smtAddWideFrameRange(smt::u32, smt::u32, smt::s32) {}
 extern "C" [[gnu::weak]] void smtAddWideDraws(smt::u32, const smt::u32 *, smt::u32) {}
 /// Near clipping of dropped polygons (near_clip.cpp): programs without the services draw none.
 extern "C" [[gnu::weak]] smt::u32 smtClipNearPolygons(smt::u32, smt::u32, smt::u32, smt::u32, smt::u32, smt::u32 packet,

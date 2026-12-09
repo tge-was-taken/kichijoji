@@ -100,7 +100,7 @@ struct DrawUniforms {
     Texels texels = Texels::all;
     u32 scale = 1;
     u32 trueColor = 0;
-    u32 pad = 0;
+    u32 scaledTexels = 0;
     s32 originX = 0, originY = 0;
     u32 pad2[2] = {};
 };
@@ -358,6 +358,7 @@ struct Draws {
     SDL_GPUGraphicsPipeline *displayPipeline;
     u32 scale;
     bool trueColor;
+    SDL_GPUTexture *wideCopyTexture;
 
     // Draws vertices [first, first + count) into `target`, whose top left is VRAM pixel `originX`, `originY`.
     void draw(GpuUse use, SDL_GPUTexture *target, const TargetUniforms &targetUniforms, u32 first, u32 count,
@@ -367,12 +368,15 @@ struct Draws {
         passes.setBlendConstants(trueColor ? trueColorAverage : averageColor);
         passes.setScissor(scaleRect(scissor, scale));
         passes.bindVertexBuffer(vertexBuffer);
-        const SDL_GPUTextureSamplerBinding textures[] = {{sampleTexture, sampler}, {texelTexture, sampler}};
+        // A wide copy's texels are read at the target's scale from both bindings.
+        SDL_GPUTexture *texels = key.wideCopy ? wideCopyTexture : sampleTexture;
+        const SDL_GPUTextureSamplerBinding textures[] = {{texels, sampler}, {key.wideCopy ? texels : texelTexture, sampler}};
         passes.bindTextures(textures, 2);
         passes.pushVertexUniforms(&targetUniforms, sizeof targetUniforms);
         DrawUniforms uniforms;
         uniforms.scale = scale;
         uniforms.trueColor = trueColor;
+        uniforms.scaledTexels = key.wideCopy;
         uniforms.originX = targetUniforms.originX;
         uniforms.originY = targetUniforms.originY;
         // A primitive whose STP texels blend draws its other texels unblended first, or both in one pass when the
@@ -513,6 +517,9 @@ void Renderer::releaseObjects() {
             SDL_ReleaseGPUTexture(device, texture);
         texture = nullptr;
     }
+    if (wideCopyTexture)
+        SDL_ReleaseGPUTexture(device, wideCopyTexture);
+    wideCopyTexture = nullptr;
     heldBatch = 0;
     submitHistory = {};
     wideHashes = {};
@@ -611,6 +618,10 @@ void Renderer::makeScreens() {
     if (settings.widescreen != Widescreen::off) {
         getRedrawTarget(0, width);
         getRedrawTarget(1, width);
+        if (!wideCopyTexture) {
+            const SDL_GPUTextureFormat format = settings.dithering == Dithering::off ? trueColorFormat : wordFormat;
+            wideCopyTexture = createTexture(gpu.device, format, width * settings.internalScale, screenHeight * settings.internalScale);
+        }
     }
     if (settings.frameInterpolation)
         getRedrawTarget(2, width);
@@ -627,6 +638,9 @@ SDL_GPUTexture *Renderer::getRedrawTarget(u32 index, u32 width) {
                 SDL_ReleaseGPUTexture(gpu.device, texture);
             texture = nullptr;
         }
+        if (wideCopyTexture)
+            SDL_ReleaseGPUTexture(gpu.device, wideCopyTexture);
+        wideCopyTexture = nullptr;
         redrawWidth = width;
     }
     SDL_GPUTexture *&texture = redrawTargets[index];
@@ -885,6 +899,10 @@ void Renderer::takeWork(bool download, u32 vblanks) {
             wideSerials[index] = vramWork ? submitHistory.serial + 1 : 0;
             return kept;
         });
+        // A screen copy of a frame not drawn wide leaves the wide copy as it is.
+        for (Transfer &transfer : transfers)
+            if (transfer.wideSerial && redraw->wideFrames[transfer.wideSerial % 2] != transfer.wideSerial)
+                transfer.wideSerial = 0;
         // The jobs left draw from the sample copy as the submit leaves it.
         if (skip && !jobs.empty() && !canHoldImages(jobs))
             skip = false;
@@ -1003,7 +1021,7 @@ void Renderer::runWork(bool download) {
     };
     std::vector<VramRect> refreshed;
     Draws draws{passes, vertexBuffers[vertexBufferIndex], sampleTexture, texelTexture ? texelTexture : sampleTexture,
-        sampler, drawPipelines, displayPipeline, scale, trueColor};
+        sampler, drawPipelines, displayPipeline, scale, trueColor, wideCopyTexture};
     const u32 screenWide = getScreenWidth(settings.widescreen);
     Screen screen;
     u64 screenFrame = 0;
@@ -1027,6 +1045,10 @@ void Renderer::runWork(bool download) {
                 passes.copyTexture(vramTexture, source, sampleTexture, source.x, source.y);
                 passes.copyTexture(sampleTexture, source, vramTexture, rect.x, rect.y);
                 updateTexels(transfer.source);
+                if (transfer.wideSerial && wideCopyTexture) {
+                    const VramRect wide = scaleRect(transfer.wideRect, scale);
+                    passes.copyTexture(redrawTargets[transfer.wideSerial % 2], wide, wideCopyTexture, wide.x, wide.y);
+                }
                 break;
             }
             SDL_GPUTextureTransferInfo source{};
@@ -1186,6 +1208,11 @@ void Renderer::runWork(bool download) {
 }
 
 bool Renderer::canHoldImages(std::span<const RedrawJob> images) const {
+    // The wide copy may change in this submit or the next.
+    if (std::ranges::any_of(images, [](const RedrawJob &job) {
+            return std::ranges::any_of(job.spans, [](const RedrawSpan &span) { return span.key.wideCopy; });
+        }))
+        return false;
     if (sampleChanges.empty())
         return true;
     // Each draw's page and CLUT once: the images draw the same draws moved.
@@ -1260,7 +1287,7 @@ void Renderer::drawHeldImages(SDL_GPUTexture *only) {
     if (!passes.commands)
         failGpu("SDL_AcquireGPUCommandBuffer");
     Draws draws{passes, nullptr, sampleTexture, texelTexture ? texelTexture : sampleTexture, sampler,
-        drawPipelines, displayPipeline, settings.internalScale, settings.dithering == Dithering::off};
+        drawPipelines, displayPipeline, settings.internalScale, settings.dithering == Dithering::off, wideCopyTexture};
     for (HeldImage &image : heldImages)
         if (!isDrawn(image)) {
             draws.vertexBuffer = image.vertexBuffer;

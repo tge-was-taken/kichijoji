@@ -32,6 +32,22 @@ struct KeptDraw {
     Blend blend = Blend::opaque;  ///< the recorded draw's blend and passes (Renderer::setTexelPasses)
     bool texelBlend = false;
     s32 moveX = 0, moveY = 0;  ///< 2D: its move since the last frame, used for the images between them
+    /// Samples a screen copy (ScreenCopy): its texel at VRAM x, y is the wide copy's at x + copyX, y + copyY, and the
+    /// copy holds `copyWide` of the wide picture (target pixels) of kept frame `copyFrame`.
+    bool copied = false;
+    s32 copyX = 0, copyY = 0;
+    VramRect copyWide;
+    u64 copyFrame = 0;
+};
+
+/// A copy the game made of a wide frame's pixels into VRAM (the dream's haze takes the 3D view's pixels and draws them
+/// back over the next frame). The wide copy holds the wide picture's pixels there, widened to its edges where the
+/// copy reaches the frame art.
+struct ScreenCopy {
+    VramRect dest;  ///< in VRAM
+    VramRect wide;  ///< in target pixels at 1x, also its place in the wide copy
+    s32 toWideX = 0, toWideY = 0;  ///< a VRAM pixel of `dest` plus these is its place in the wide copy
+    u64 frame = 0;  ///< the kept frame copied
 };
 
 /// A frame drawn into one area of VRAM after a fill of all of it (the game's ClearImage of the back buffer).
@@ -47,8 +63,8 @@ struct KeptFrame {
     bool wide = false;  ///< drawn into a wide target
     u32 frameArt = 0;    ///< the first frame art draw, 0 none
     s32 bottom3d = -1;   ///< the lowest row the 3D draws before the frame art may reach, from the area's top
+    bool map2d = false;  ///< the 2D map's wide draws come before the frame art: a picture covers them as it covers 3D
     s32 frameInset = 0;  ///< the frame art's width inside the 4:3 picture
-    u32 frameColor = 0;  ///< 24-bit, fills the frame art's sides beside the panels below the 3D view
     /// Rows of the 4:3 picture's left and right 3D columns that opaque 2D draws after the 3D cover (a picture over it).
     std::bitset<vramHeight> coveredLeft, coveredRight;
     bool covered = false;  ///< they cover the 3D's rows: the wide sides show black bars, not the 3D beside the picture
@@ -113,7 +129,6 @@ struct WideMap {
     s32 margin = 0;
     s32 hudMargin = 0;   ///< the frame art's and panels' move: the margin less what the overscan crop hides
     s32 frameInset = 0;  ///< the frame art's width inside the 4:3 picture: 2D draws before it are clipped to inside it
-    u32 frameColor = 0;  ///< 24-bit, beside the panels below the 3D view
 };
 
 /// The kept frames and the images between them. Renderer only.
@@ -137,6 +152,7 @@ struct Redraw {
     WideMap map;      ///< for the frame being drawn
     s32 wideMargin = 0;  ///< the wide picture's margin each side of the 4:3 one, 0 without widescreen
     std::vector<std::pair<GameAddr, s32>> panelShifts;  ///< the panels' shifts by start, from their bounds the frame before
+    std::vector<ScreenCopy> copies;
 
     KeptFrame *getFrame(u64 frame) {
         KeptFrame &kept = frames[frame % frameCount];
@@ -147,6 +163,13 @@ struct Redraw {
     void startFrame(const VramRect &area, u16 color, u32 entry);
     /// A write into VRAM other than a kept draw: when it touches the frame being drawn, that frame cannot be drawn again.
     void spoil(const VramRect &rect);
+    /// A copy of `source` to `dest` in VRAM. @return the wide picture's pixels the wide copy takes (target pixels),
+    /// empty unless the source is inside the frame being drawn and that frame is wide.
+    VramRect addCopy(const VramRect &source, const VramRect &dest);
+    /// A write into `rect`: screen copies there are gone.
+    void dropCopies(const VramRect &rect);
+    /// Marks `draw` (GP0 `words`) as sampling a screen copy when its texels are inside one.
+    void findCopy(KeptDraw &draw, std::span<const u32> words) const;
     /// Keeps a draw decoded from `words` with `before` as the state before it; `table` finds its vertices' points.
     void keepDraw(const DrawState &before, std::span<const u32> words, const Command &command, const ScreenTable *table,
         u32 entry);

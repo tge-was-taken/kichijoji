@@ -92,7 +92,7 @@ void setBounds(Command &out) {
 
 void startDraw(Command &out, const DrawState &state, Blend blend, bool texelBlend) {
     out.kind = Command::Kind::draw;
-    out.key = {blend, texelBlend, state.setMask, getArea(state)};
+    out.key = {blend, texelBlend, state.setMask, false, getArea(state)};
 }
 
 // Ends a draw: nothing when the draw area is empty.
@@ -609,7 +609,7 @@ bool isTwoPass(const DrawKey &key) { return key.texelBlend && (key.blend == Blen
 
 bool canShareDraw(const DrawKey &a, const DrawKey &b) {
     return getPipelineBlend(a.blend) == getPipelineBlend(b.blend) && a.texelBlend == b.texelBlend &&
-        isTwoPass(a) == isTwoPass(b);
+        isTwoPass(a) == isTwoPass(b) && a.wideCopy == b.wideCopy;
 }
 
 void setDrawArea(std::span<DrawVertex> vertices, const VramRect &rect) {
@@ -743,7 +743,8 @@ struct Hasher {
         add(static_cast<u64>(static_cast<u32>(rect.w)) << 32 | static_cast<u32>(rect.h));
     }
     void add(const DrawKey &key, DrawParts parts) {
-        add(static_cast<u64>(key.blend) | u64{key.texelBlend} << 8 | u64{key.setMask} << 16 | u64{parts} << 24);
+        add(static_cast<u64>(key.blend) | u64{key.texelBlend} << 8 | u64{key.setMask} << 16 | u64{parts} << 24 |
+            u64{key.wideCopy} << 32);
         add(key.area);
     }
     u64 get() const {
@@ -773,6 +774,7 @@ u64 Renderer::hashSubmit() const {
         hasher.add(transfer.rect);
         hasher.add(transfer.source);
         hasher.add(transfer.pixels.data(), transfer.pixels.size() * sizeof(u16));
+        hasher.add(transfer.wideRect);
     }
     return hasher.get();
 }
@@ -1217,6 +1219,7 @@ void Renderer::recordFill(const VramRect &rect, u16 color) {
     addDraw(quad, key, rect);
     submitFilled.setInside(rect);
     if (keepsFrames()) {
+        redraw->dropCopies(rect);
         if (rect.w >= keptFrameMinWidth && rect.h >= keptFrameMinHeight)
             redraw->startFrame(rect, color, runStart);
         else
@@ -1264,8 +1267,16 @@ void Renderer::recordTransfer(Transfer &&transfer) {
     if (transfer.kind == Transfer::Kind::copy)
         recordSampleChange(sampleStaleCells.take(transfer.source));
     sampleStaleCells.set(transfer.rect);
-    if (keepsFrames())
+    if (keepsFrames()) {
         redraw->spoil(transfer.rect);
+        if (transfer.kind == Transfer::Kind::copy) {
+            transfer.wideRect = redraw->addCopy(transfer.source, transfer.rect);
+            if (transfer.wideRect.w > 0)
+                transfer.wideSerial = redraw->serial;
+        } else {
+            redraw->dropCopies(transfer.rect);
+        }
+    }
     transfers.push_back(std::move(transfer));
     runStart = static_cast<u32>(entries.size());
 }
@@ -1375,8 +1386,10 @@ bool Renderer::restoreVramSnapshot(std::span<const u16> cpuCopy, const CellMask 
     runStart = static_cast<u32>(entries.size());
     sampleStaleCells.set(all);
     submitRecord.repeatable = false;
-    if (keepsFrames())
+    if (keepsFrames()) {
         redraw->spoil(all);
+        redraw->dropCopies(all);
+    }
     return true;
 }
 
@@ -1434,7 +1447,10 @@ void Renderer::drawSync() {
     ScreenTable &table = getGte().screenTable;
     table.setEnabled(usesScreenTable(settings));
     getGte().viewPercent = getViewPercent(settings);
-    ++table.frame;
+    if (primitives != tablePrimitives) {
+        tablePrimitives = primitives;
+        ++table.frame;
+    }
 }
 
 void Renderer::requestSettings(const RenderSettings &next) {
@@ -1544,7 +1560,7 @@ void Renderer::addWidePanel(GameAddr start, u32 size) {
     redraw->nextMap.hudMargin = getWideHudMargin();
 }
 
-void Renderer::addWideFrameRange(GameAddr start, u32 size, s32 inset, u32 color) {
+void Renderer::addWideFrameRange(GameAddr start, u32 size, s32 inset) {
     waitForRecording();
     if (!keepsFrames())
         return;
@@ -1554,7 +1570,6 @@ void Renderer::addWideFrameRange(GameAddr start, u32 size, s32 inset, u32 color)
     redraw->nextMap.margin = getWideMargin();
     redraw->nextMap.hudMargin = getWideHudMargin();
     redraw->nextMap.frameInset = inset;
-    redraw->nextMap.frameColor = color;
 }
 
 bool Renderer::keepsFrames() const {

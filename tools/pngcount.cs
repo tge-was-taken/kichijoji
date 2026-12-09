@@ -1,44 +1,79 @@
 // Counts the pixels of one colour inside rectangles of PNG images (8-bit RGB or RGBA, as kichijoji's --dump-screen
 // writes them).
 //
-//     pngcount RRGGBB|REFERENCE.png X,Y,W,H[/X,Y,W,H...] MAX IMAGE...
+//     pngcount [--tolerance=T] RRGGBB|REFERENCE.png X,Y,W,H[/X,Y,W,H...] MAX IMAGE...
 //         Prints each image with any such pixel and its count, then the total. A negative X counts from the right edge.
-//         With a reference image, counts the pixels whose colour differs from the reference's. Exits 1 when an image
-//         has more than MAX.
+//         With a reference image, counts the pixels whose colour differs from the reference's by more than T (0) in a
+//         channel; a reference narrower than the image sits in its middle (a 4:3 screen in a wide one). Exits 1 when
+//         an image has more than MAX.
+//     pngcount --mean X,Y,W,H[/X,Y,W,H...] IMAGE...
+//         Prints each image's mean channel value inside the rectangles, times 100.
 using System.Buffers.Binary;
 using System.IO.Compression;
 
-if (args.Length < 4)
+int tolerance = 0;
+if (args.Length > 0 && args[0].StartsWith("--tolerance="))
 {
-    Console.Error.WriteLine("usage: pngcount RRGGBB|REFERENCE.png X,Y,W,H[/X,Y,W,H...] MAX IMAGE... (see tools/pngcount.cs)");
+    tolerance = int.Parse(args[0]["--tolerance=".Length..]);
+    args = args[1..];
+}
+bool mean = args.Length > 0 && args[0] == "--mean";
+if (mean ? args.Length < 3 : args.Length < 4)
+{
+    Console.Error.WriteLine("usage: pngcount [--tolerance=T] RRGGBB|REFERENCE.png X,Y,W,H[/X,Y,W,H...] MAX IMAGE... | --mean X,Y,W,H[/X,Y,W,H...] IMAGE... (see tools/pngcount.cs)");
     return 2;
+}
+var rects = args[1].Split('/').Select(r => r.Split(',').Select(int.Parse).ToArray()).ToArray();
+if (mean)
+{
+    foreach (var path in args.Skip(2))
+    {
+        var image = ReadPng(path);
+        long sum = 0, count = 0;
+        foreach (var (x, y) in GetPixels(rects, image.Width, image.Height))
+        {
+            int i = (y * image.Width + x) * image.Channels;
+            sum += image.Pixels[i] + image.Pixels[i + 1] + image.Pixels[i + 2];
+            count += 3;
+        }
+        Console.WriteLine($"{Path.GetFileName(path)} {(count > 0 ? sum * 100 / count : 0)}");
+    }
+    return 0;
 }
 var reference = args[0].EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? ReadPng(args[0]) : default;
 int colour = reference.Pixels == null ? Convert.ToInt32(args[0], 16) : 0;
-var rects = args[1].Split('/').Select(r => r.Split(',').Select(int.Parse).ToArray()).ToArray();
 int max = int.Parse(args[2]);
 long total = 0;
 bool over = false;
 foreach (var path in args.Skip(3))
 {
     var (width, height, channels, pixels) = ReadPng(path);
-    if (reference.Pixels != null && (reference.Width != width || reference.Height != height))
+    if (reference.Pixels != null && (reference.Width > width || reference.Height != height))
     {
         Console.WriteLine($"{Path.GetFileName(path)} {width}x{height}, reference {reference.Width}x{reference.Height}");
         over = true;
         continue;
     }
+    int shift = reference.Pixels != null ? (width - reference.Width) / 2 : 0;
     int count = 0;
-    foreach (var r in rects)
+    foreach (var (x, y) in GetPixels(rects, width, height))
     {
-        int left = r[0] < 0 ? width + r[0] : r[0];
-        for (int y = Math.Max(r[1], 0); y < Math.Min(r[1] + r[3], height); y++)
-            for (int x = Math.Max(left, 0); x < Math.Min(left + r[2], width); x++)
+        int i = (y * width + x) * channels;
+        if (reference.Pixels == null)
+        {
+            if ((pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]) == colour)
+                count++;
+            continue;
+        }
+        int r = x - shift;
+        if (r < 0 || r >= reference.Width)
+            continue;
+        int j = (y * reference.Width + r) * reference.Channels;
+        for (int c = 0; c < 3; c++)
+            if (Math.Abs(pixels[i + c] - reference.Pixels[j + c]) > tolerance)
             {
-                int i = (y * width + x) * channels;
-                int rgb = pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2];
-                if (reference.Pixels == null ? rgb == colour : rgb != GetRgb(reference, x, y))
-                    count++;
+                count++;
+                break;
             }
     }
     if (count > 0)
@@ -49,10 +84,16 @@ foreach (var path in args.Skip(3))
 Console.WriteLine($"total {total} in {args.Length - 3} images");
 return over ? 1 : 0;
 
-static int GetRgb((int Width, int Height, int Channels, byte[] Pixels) image, int x, int y)
+// The pixels inside the rectangles and the image; a negative X counts from the right edge.
+static IEnumerable<(int X, int Y)> GetPixels(int[][] rects, int width, int height)
 {
-    int i = (y * image.Width + x) * image.Channels;
-    return image.Pixels[i] << 16 | image.Pixels[i + 1] << 8 | image.Pixels[i + 2];
+    foreach (var r in rects)
+    {
+        int left = r[0] < 0 ? width + r[0] : r[0];
+        for (int y = Math.Max(r[1], 0); y < Math.Min(r[1] + r[3], height); y++)
+            for (int x = Math.Max(left, 0); x < Math.Min(left + r[2], width); x++)
+                yield return (x, y);
+    }
 }
 
 // The image's pixels after PNG's row filters, `channels` bytes each.
