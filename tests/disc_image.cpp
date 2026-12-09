@@ -48,7 +48,7 @@ TEST_CASE("a file that is not a disc image is refused") {
     const std::filesystem::path folder = makeFolder("smt-disc-image-bad");
     std::ofstream(folder / "bad.bin", std::ios::binary) << std::string(64 * 1024, 'x');
     DiscVersion version;
-    CHECK(extractDisc({folder / "bad.bin", {}}, folder / "out", version) == "This is not a PlayStation 1 disc.");
+    CHECK(extractDisc({folder / "bad.bin", {}}, folder / "out", version) == notPs1DiscText);
     CHECK(extractDisc({folder / "missing.bin", {}}, folder / "out", version).starts_with("Can't read"));
     CHECK(extractDisc({folder / "bad.bin", folder / "bad.bin"}, folder / "out", version).starts_with("The English patch needs"));
 }
@@ -76,17 +76,31 @@ TEST_CASE("the Japanese image and the patch extract to the English disc files") 
 #endif
 
 namespace {
-// A disc of 18 sectors whose volume descriptor names an empty root directory at sector 17.
-std::vector<u8> makeEmptyDisc(bool raw) {
+// A disc of 19 sectors whose volume descriptor names a root directory at sector 17 holding SYSTEM.CNF at 18, when
+// `config` is not empty. Sector 16's header says mode `mode`.
+std::vector<u8> makeEmptyDisc(bool raw, std::string_view config = "BOOT = cdrom:\\SLPS_031.70;1\r\n", u8 mode = 2) {
     const u32 stride = raw ? 2352 : 2048, data = raw ? 24 : 0;
-    std::vector<u8> bytes(18 * stride);
-    if (raw)
-        std::fill(bytes.begin() + 1, bytes.begin() + 11, 0xFF);
+    std::vector<u8> bytes(19 * stride);
+    if (raw) {
+        for (u32 sector = 0; sector < 19; ++sector) {
+            std::fill(bytes.begin() + sector * stride + 1, bytes.begin() + sector * stride + 11, 0xFF);
+            bytes[sector * stride + 15] = mode;
+        }
+    }
     u8 *descriptor = &bytes[16 * stride + data];
     descriptor[0] = 1;
     std::memcpy(descriptor + 1, "CD001", 5);
     descriptor[156 + 2] = 17;
     descriptor[156 + 11] = 2048 >> 8;
+    if (!config.empty()) {
+        u8 *record = &bytes[17 * stride + data];
+        record[0] = 33 + 12 + 1;
+        record[2] = 18;
+        record[10] = static_cast<u8>(config.size());
+        record[32] = 12;
+        std::memcpy(record + 33, "SYSTEM.CNF;1", 12);
+        std::memcpy(&bytes[18 * stride + data], config.data(), config.size());
+    }
     return bytes;
 }
 
@@ -108,6 +122,18 @@ TEST_CASE("a disc that matches no known copy is refused unless allowed") {
     CHECK(extractDisc({folder / "raw.bin", folder / "patch.xdelta", true}, folder / "out", version)
               .starts_with("The English patch needs an unchanged copy"));
     CHECK(!std::filesystem::exists(folder / "out" / "manifest.tsv"));
+    std::filesystem::remove_all(folder);
+}
+
+TEST_CASE("another console's disc or another PlayStation game is named as such") {
+    const std::filesystem::path folder = makeFolder("kichijoji-disc-other");
+    writeBytes(folder / "no-config.bin", makeEmptyDisc(true, ""));
+    writeBytes(folder / "mode1.bin", makeEmptyDisc(true, "BOOT = cdrom:\\SLPS_031.70;1\r\n", 1));
+    writeBytes(folder / "other-game.bin", makeEmptyDisc(true, "BOOT = cdrom:\\SLPS_000.01;1\r\n"));
+    DiscVersion version = DiscVersion::unknown;
+    CHECK(extractDisc({folder / "no-config.bin", {}}, folder / "out", version) == notPs1DiscText);
+    CHECK(extractDisc({folder / "mode1.bin", {}}, folder / "out", version) == notPs1DiscText);
+    CHECK(extractDisc({folder / "other-game.bin", {}}, folder / "out", version) == "This is not the SMT1 (PlayStation 1) disc.");
     std::filesystem::remove_all(folder);
 }
 

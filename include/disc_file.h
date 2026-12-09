@@ -8,6 +8,8 @@
 #include <vector>
 
 namespace smt {
+inline constexpr const char *notPs1DiscText = "This is not the PlayStation 1 disc. Use the Japanese PlayStation 1 "
+    "disc of SMT1 (SLPS-03170).";
 /// How much of its input setup has read, for the setup screen: a percent, or -1 when it is not reading.
 struct ReadProgress {
     std::atomic<s32> percent{-1};

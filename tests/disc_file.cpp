@@ -21,6 +21,9 @@ constexpr u8 disc7z[] = {
 constexpr u8 discChd[] = {
 #embed "disc/disc.chd"
 };
+constexpr u8 otherConsoleChd[] = {
+#embed "disc/other-console.chd"
+};
 constexpr u8 discChdZip[] = {
 #embed "disc/disc-chd.zip"
 };
@@ -251,6 +254,8 @@ TEST_CASE("broken and unsupported files are refused with a short reason") {
     chd[chd.size() / 2] ^= 0xFF;
     writeFile(folder / "bad.chd", chd);
     CHECK(readDiscImage(folder / "bad.chd", bytes, nullptr) == "The .chd file is damaged.");
+    writeFile(folder / "other.chd", std::vector<u8>(otherConsoleChd, otherConsoleChd + sizeof otherConsoleChd));
+    CHECK(readDiscImage(folder / "other.chd", bytes, nullptr) == notPs1DiscText);
     std::array<u32, 4> typeCounts{};
     std::vector<u8> ecm = encodeEcm(makeDisc(), typeCounts);
     ecm[ecm.size() / 2] ^= 0xFF;
