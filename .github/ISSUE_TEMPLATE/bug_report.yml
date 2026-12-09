@@ -7,7 +7,7 @@ body:
     attributes:
       label: Version
       description: Shown on the title screen, bottom corner (also in the first lines of kichijoji.log).
-      placeholder: "0.1.0"
+      placeholder: "0.1.1"
     validations:
       required: true
   - type: dropdown
