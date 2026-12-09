@@ -212,16 +212,23 @@ Item 2a: frame interpolation and widescreen (RENDER page, preview live, applied 
   and bottom bars stretch. 2D draws before it are clipped to inside its 16 pixel width, as the bezel hid them (the
   battle's moon and MAG panels sliding off). Below a 3D view (the rows past the 3D draw area) the sides widen up to the
   panels, with the sides' inner edge left in place beside them: the 3D draws reaching below the draw area are drawn
-  again there (decoded once, the right side a copy), over the frame's colour where they leave gaps. The game projects
+  again there (decoded once, the right side a copy), over the frame's own fill (its `ClearImage` colour) where they
+  leave gaps. The game projects
   the whole view and only the draw area clips it, so the floor and walls continue under the panels. The 2D map's backdrop
   (`m2dDrawBackdrop`) stretches the same way. The HUD panels (`addWideHud`: moon, money, MAG, compass and area name,
   encounter gauge) move to the wide picture's edge on the side of the centre they were on the frame before, with the
   2D draws inside them after them (their text); one across the centre (compass, the field's gauge) and the party
   panel stay.
-- Pictures over the 3D (shops, hospital, church, events): opaque 2D draws after the 3D that cover its rows in the
-  columns just inside the 4:3 frame art mark the frame covered (`addCover`). Black bars then fill the wide sides and the
+- Pictures over the 3D (shops, hospital, church, events) and over the 2D map (the dream road's event picture): opaque
+  2D draws after the 3D or the map that cover its rows in the columns just inside the 4:3 frame art mark the frame
+  covered (`addCover`). Black bars then fill the wide sides and the
   16 columns the 4:3 frame art held (the wide frame art has left them), and the HUD panels return to their 4:3 places.
   Check: ctest `wide-shop` (the antique shop at 16:9).
+- Screen copies (the dream hall's haze): the game copies the 3D view of the frame just drawn into spare VRAM
+  (`MoveImage`) and draws it back half blended over the next frame. Each such copy also takes the wide frame's pixels
+  into a wide copy (out to the wide frame art where the copy reaches the 4:3 frame art), and a draw of the copied
+  pixels keeps its 4:3 place with a piece on each side that continues its texture mapping into the wide copy. Images
+  between frames that draw such pieces are drawn with their submit, not held for the window. Check: ctest `wide-haze`.
 - Cells: `dngBuildView` bounds the cells `dngFloodVisible` may reach with a mask per view (`dngViewMasks`, 11x11
   around the player), cut to the 4:3 view. With widescreen the masks widen by 2 cells in front of the player
   (`setWideViewMasks` in `src/patch.c`); the flood still stops at walls. In the 3D window's rows
