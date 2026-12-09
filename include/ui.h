@@ -74,6 +74,8 @@ private:
     u64 nextRepeat = 0;   ///< SDL_GetTicks time of its next repeat
 };
 
+/// Makes every openUiWindow window hidden, so it neither shows nor takes the focus (tests).
+void setHiddenUiWindows(bool hidden);
 /// Opens a window for the port's own screens, 2x the UI size when the display has room, claimed for gpu's device.
 SDL_Window *openUiWindow(Gpu &gpu, const char *title);
 /// Releases and destroys a window from openUiWindow.

@@ -69,7 +69,7 @@ TEST_CASE("each port page ends with DEFAULTS, the first starts with PRESET and e
         const std::vector<OptionsRow> rows = getOptionsRows(static_cast<SettingPage>(page));
         u32 settings = 0;
         for (const Setting &setting : getSettings())
-            settings += setting.page == static_cast<SettingPage>(page);
+            settings += setting.page == static_cast<SettingPage>(page) && setting.menuLabel;
         const u32 first = page == 0 ? 1 : 0;
         REQUIRE(rows.size() == settings + 1 + 2 * first);
         if (first)

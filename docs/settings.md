@@ -669,6 +669,11 @@ mode 0), labels fit 16 characters and values 14 (`< NAME >` in 18). The binding 
 output opens the named device at start and after a device loss, the default when it is not connected; switching it
 live and the device list are step 5's.
 
+### Debug
+| Key | Values |
+|---|---|
+| debug.console | false (default), true: Windows only, opens a console window with the log at start. The Windows exe is a GUI program, so no console shows otherwise; started from a terminal it prints the log there either way. Not on the options screen; applies at the next start |
+
 ### Online
 The ONLINE page holds `online.auto_update` (default on) and `online.crash_reports` (default on). A public release
 asks both on its first start (the ONLINE screen, before the disc check) and writes them; a file with

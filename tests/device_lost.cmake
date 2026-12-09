@@ -82,7 +82,7 @@ if(differCount GREATER 3 OR previousDiffers)
 endif()
 
 set(video "${VIDEO}")
-run_game("${OUT}/window" "losedevice" "SDL_VIDEO_DRIVER=${video}" "${SMT1}" "--settings=${OUT}/window/s.toml"
+run_game("${OUT}/window" "losedevice" "SDL_VIDEO_DRIVER=${video}" "${SMT1}" --hidden-windows "--settings=${OUT}/window/s.toml"
     "--dump-frame=${dumped}" --dump-window --hang-seconds=${HANG_SECONDS})
 count_recreates("${log}" 3 window)
 if(NOT EXISTS "${OUT}/window/window-${last}.png")

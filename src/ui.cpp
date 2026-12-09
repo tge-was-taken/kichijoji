@@ -692,12 +692,19 @@ void Ui::present() {
 
 std::vector<u32> Ui::readPixels() { return readTexture(gpu.device, interfaces->render.target, uiWidth, uiHeight); }
 
+namespace {
+bool hiddenUiWindows = false;
+}
+
+void setHiddenUiWindows(bool hidden) { hiddenUiWindows = hidden; }
+
 SDL_Window *openUiWindow(Gpu &gpu, const char *title) {
     SDL_Rect bounds{};
     const bool roomy = SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &bounds) && bounds.w >= 2 * uiWidth &&
         bounds.h >= 2 * uiHeight + 64;
     const s32 scale = roomy ? 2 : 1;
-    SDL_Window *window = SDL_CreateWindow(title, uiWidth * scale, uiHeight * scale, SDL_WINDOW_RESIZABLE);
+    SDL_Window *window = SDL_CreateWindow(title, uiWidth * scale, uiHeight * scale,
+        SDL_WINDOW_RESIZABLE | (hiddenUiWindows ? SDL_WINDOW_HIDDEN : 0));
     if (!window)
         failSdl("SDL_CreateWindow");
     gpu.claimWindow(window);
