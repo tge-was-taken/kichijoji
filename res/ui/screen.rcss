@@ -55,3 +55,9 @@ body.busy .row:focus { color: #b5b5b5; border-color: #636b6b #081818; decorator:
 .label { display: inline-block; width: 128px; }
 .switch { display: inline-block; width: 160px; }
 .about { margin: 2px 0 8px 16px; }
+/* A scrollbar's width is auto otherwise, which takes the whole width from the content beside it. */
+scrollbarvertical { width: 8px; margin-left: 2px; }
+scrollbarhorizontal { height: 8px; margin-top: 2px; }
+slidertrack { background-color: #212929; }
+sliderbar { min-width: 16px; min-height: 16px; background-color: #6b7373; }
+sliderbar:hover, sliderbar:active { background-color: #b58439; }

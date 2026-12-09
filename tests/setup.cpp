@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "sha256.h"
 #include "ui.h"
+#include <RmlUi/Core.h>
 #include <SDL3/SDL.h>
 #include <doctest.h>
 #include <algorithm>
@@ -378,4 +379,35 @@ TEST_CASE("a disc that matches no known copy can be used on a second start") {
     patched.message = unknownDiscText;
     offerUnknownDisc(patched);
     CHECK(patched.unknownDisc.empty());
+}
+
+TEST_CASE("the file browser's rows keep the list's width after going up into a longer list") {
+    const std::filesystem::path root = std::filesystem::temp_directory_path() / "smt-browser-width";
+    std::filesystem::remove_all(root);
+    std::filesystem::create_directories(root / "start");
+    for (s32 i = 0; i < 20; ++i)
+        std::filesystem::create_directories(root / ("[ANDROID] Shin Megami Tensei (" + std::to_string(i) + ")"));
+    std::filesystem::create_directories(root / std::string(100, 'x'));
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    FileBrowser browser(ui, "Choose the disc", root / "start", discExtensions);
+    Rml::ElementDocument *document = ui.context->GetDocument(0);
+    Rml::Element *rows = document->GetElementById("entries");
+    const auto checkLayout = [&] {
+        ui.draw();
+        CHECK(document->GetElementById("title")->GetAbsoluteLeft() == 26);
+        CHECK(rows->GetScrollLeft() == 0);
+        for (s32 i = 0; i < rows->GetNumChildren(); ++i) {
+            CHECK(rows->GetChild(i)->GetOffsetWidth() >= rows->GetOffsetWidth() - 10);
+            CHECK(rows->GetChild(i)->GetOffsetHeight() == 20);
+        }
+    };
+    checkLayout();
+    browser.open(0);
+    REQUIRE(browser.entries.size() == 23);
+    checkLayout();
+    for (s32 i = 0; i < 22; ++i)
+        browser.handleEvent(makeKey(SDLK_DOWN));
+    checkLayout();
+    std::filesystem::remove_all(root);
 }
