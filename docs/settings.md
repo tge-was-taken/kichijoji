@@ -568,8 +568,9 @@ The title menu (overlay 7): `ttlScreenMenu` 841196A0 draws NEW GAME, LOAD GAME, 
 0 starts `ttlScreenEnterNewGame`, 1 and 2 load. `ttlScreenWork_t` holds exactly 6 texts and 3 menu text ids, so a
 fourth entry needs its text outside the work. The letter texture (10x10 cells, VRAM 576,0) has only A B C D E G H I
 L M N O P R S T U W X Y; "Title letters" below adds F J K Q V Z so CONFIG can be spelled. The copyright line sits at y
-212-222, so a fourth row at 206 collides; the four rows move up 12 (122, 146, 170, 194). The suspend title window
-redirected 841197A0 (`ttlScreenDrawResumeTexts`) and 8411AB98; save states removed those rows.
+212-222, so a fourth row at 206 collides; the four rows move up 12 (122, 146, 170, 194). The port's former suspend slot
+(`play.suspend`) redirected 841197A0 (`ttlScreenDrawResumeTexts`) and 8411AB98; save states replaced it. The game's own
+suspend (the system menu's QUIT, "Quit" on the English disc) and CONTINUE are unchanged; `ctest -R '^suspend$'`.
 
 #### Glyph check
 VRAM read after boot (port frame 1140 with the options screen open; Redux on the English disc at frame 700). The font

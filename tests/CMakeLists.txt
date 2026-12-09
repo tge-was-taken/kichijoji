@@ -172,6 +172,12 @@ set_property(TEST device-lost APPEND PROPERTY ENVIRONMENT "TSAN_OPTIONS=halt_on_
 add_game_test(autosave           autosave        1200    "")
 # A new game saves to a missing card file (formatted by the game), then loads the save from the title.
 add_game_test(save-load          save_load       600     "")
+# The system menu's QUIT writes the suspend file and the title's CONTINUE resumes it, Japanese and English discs.
+if(EXISTS "${SMT_DISC_EN}/manifest.tsv")
+    add_game_test(suspend        suspend         600     "" "-DDISC=${SMT_DISC_EN}")
+else()
+    add_game_test(suspend        suspend         600     "")
+endif()
 # The dream hall hides the HUD with an info panel layout read past its table, at stack bytes no run has measured.
 add_game_test(dream-panel        dream_panel     600     ""
     "-DSCRIPT=${CMAKE_SOURCE_DIR}/driver/scripts/dream_panel.txt")
