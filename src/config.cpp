@@ -90,6 +90,10 @@ std::optional<Config> Config::parse(std::span<char *const> args) {
     bool settingsGiven = false;
     for (const char *argument : args.subspan(args.empty() ? 0 : 1)) {
         const std::string_view arg(argument);
+        if (arg == "--hidden-windows") {
+            config.hiddenWindows = true;
+            continue;
+        }
         if (arg == "--headless") {
             config.headless = true;
             continue;

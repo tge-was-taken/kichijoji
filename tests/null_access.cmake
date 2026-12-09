@@ -3,7 +3,7 @@
 # would leave the crash screen waiting for a press, hence the time limit below the test's.
 file(REMOVE_RECURSE "${OUT}")
 file(MAKE_DIRECTORY "${OUT}")
-execute_process(COMMAND "${CMAKE_COMMAND}" -E env "SDL_VIDEO_DRIVER=${VIDEO}" SDL_AUDIO_DRIVER=dummy "${SMT1}" --frames=30
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env "SDL_VIDEO_DRIVER=${VIDEO}" SDL_AUDIO_DRIVER=dummy "${SMT1}" --hidden-windows --frames=30
     "--settings=${OUT}/s.toml" "--card=${OUT}/card.mcd" --audio.master_volume=0 --crash=nullread "--log-dir=${OUT}"
     --hang-seconds=${HANG_SECONDS} WORKING_DIRECTORY "${OUT}" TIMEOUT 100 RESULT_VARIABLE code ERROR_VARIABLE log)
 if(NOT code EQUAL 0)

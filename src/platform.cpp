@@ -282,7 +282,7 @@ Platform::Platform(Gpu &gpu, Pad &pad, const Config &config)
     : gpu(gpu), pad(pad), picture(gpu), display(config.display), widescreen(config.render.widescreen) {
     // Window units are points on a scaled Wayland display; the size is fitted again once its pixel density is known.
     const SDL_Point size = getWindowSize(display, widescreen, SDL_GetPrimaryDisplay(), 1.0f);
-    window = SDL_CreateWindow(appName, size.x, size.y, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    window = SDL_CreateWindow(appName, size.x, size.y, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (config.hiddenWindows ? SDL_WINDOW_HIDDEN : 0));
     if (!window)
         failSdl("SDL_CreateWindow");
     setWindowIcon(window);

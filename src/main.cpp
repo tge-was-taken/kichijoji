@@ -2,6 +2,7 @@
 // the process main thread, which presents the newest frame after each vblank.
 #include "bug.h"
 #include "card_dialog.h"
+#include "console.h"
 #include "dialog.h"
 #include "log.h"
 #include "requirements.h"
@@ -18,6 +19,7 @@
 #include "settings.h"
 #include "thread.h"
 #include "http.h"
+#include "ui.h"
 #include "update.h"
 #include "version.h"
 #include <SDL3/SDL.h>
@@ -365,11 +367,15 @@ int playDump(const Config &config) {
 
 int main(int argc, char **argv) {
     const std::span<char *const> args{argv, static_cast<std::size_t>(argc)};
+    attachConsole(false);
     auto config = Config::parse(args);
+    if (config)
+        attachConsole(config->debug.console);
     if (!config) {
         logError("%s", Config::usage);
         return 2;
     }
+    setHiddenUiWindows(config->hiddenWindows);
     if (!config->crashScreen.empty())
         return runCrashScreen(*config, args);
     std::string error;

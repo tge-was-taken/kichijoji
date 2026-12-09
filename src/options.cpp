@@ -167,7 +167,7 @@ u32 stepNumber(Config &config, const Setting &setting, u32 value, s32 delta, dou
 std::vector<OptionsRow> getOptionsRows(SettingPage page) {
     std::vector<OptionsRow> rows;
     for (const Setting &setting : getSettings())
-        if (setting.page == page)
+        if (setting.page == page && setting.menuLabel)
             rows.push_back({OptionsRowKind::setting, &setting});
     if (page == SettingPage{})
         rows.insert(rows.begin(), {OptionsRowKind::preset});

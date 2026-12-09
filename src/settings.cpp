@@ -133,7 +133,7 @@ constexpr MenuText difficultyValueHelp[] = {
     {"The game's normal mode.", "ゲームのノーマルモード"},
     {"The game's expert mode.", "ゲームのエキスパートモード"},
     {"The five scales below.", "下の５つの倍率を使います"}};
-constexpr const char *groupOrder[] = {"display", "render", "audio", "input", "play", "language", "online"};
+constexpr const char *groupOrder[] = {"display", "render", "audio", "input", "play", "language", "online", "debug"};
 constexpr u32 maxScale = 8;
 constexpr u32 maxPercent = 100;
 constexpr u32 minBrightness = 50, maxBrightness = 200;
@@ -573,6 +573,10 @@ std::vector<Setting> makeSettings() {
             .help = {"Sends crash data to the developer. Applies at the next start.",
                 "ゲームが止まったときの記録を送ります。次のスタートから"},
             .field = [](Config &c, u32) -> void * { return &c.online.crashReports; }},
+        {.key = "debug.console", .type = SettingType::flag, .label = "Console window",
+            .description = "Windows: opens a console window that shows the log. Applies at the next start. A start "
+                           "from a terminal prints the log there either way.",
+            .field = [](Config &c, u32) -> void * { return &c.debug.console; }},
     });
     return rows;
 }

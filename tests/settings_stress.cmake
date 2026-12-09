@@ -32,7 +32,7 @@ file(WRITE "${dir}/script.txt" "${script}")
 set(video "${VIDEO}")
 # The dummy audio driver: CI machines have no audio device.
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env "SDL_VIDEO_DRIVER=${video}" SDL_AUDIO_DRIVER=dummy "${SMT1}" "--settings=${dir}/s.toml"
-    "--script=${dir}/script.txt" --audio.master_volume=0 --hang-seconds=${HANG_SECONDS}
+    "--script=${dir}/script.txt" --hidden-windows --audio.master_volume=0 --hang-seconds=${HANG_SECONDS}
     WORKING_DIRECTORY "${dir}" RESULT_VARIABLE failed ERROR_VARIABLE log)
 file(WRITE "${dir}/log.txt" "${log}")
 if(failed)

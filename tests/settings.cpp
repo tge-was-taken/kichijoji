@@ -53,9 +53,11 @@ bool isMenuAscii(std::string_view text) {
 }
 }
 
-TEST_CASE("every setting has menu text on a page") {
+TEST_CASE("every setting but the debug group has menu text on a page") {
     for (const Setting &setting : getSettings()) {
         CAPTURE(std::string_view(setting.key));
+        if (std::string_view(setting.key).starts_with("debug."))
+            continue;
         REQUIRE(setting.menuLabel != nullptr);
         CHECK(static_cast<u32>(setting.page) < settingPageCount);
         CHECK(std::string_view(setting.menuLabel).size() <= labelChars);
@@ -95,6 +97,8 @@ TEST_CASE("menu labels and values fit their columns") {
         CHECK(std::string_view(value).size() <= columnChars);
     for (const Setting &setting : getSettings()) {
         CAPTURE(std::string_view(setting.key));
+        if (std::string_view(setting.key).starts_with("debug."))
+            continue;
         // Up to 3 values of at most 9 characters show side by side, others one at a time as < NAME >: both fit when
         // every value fits < NAME >.
         for (const char *value : setting.menuValues) {
@@ -116,6 +120,8 @@ TEST_CASE("help texts encode in the large font and fit the help box") {
     }
     for (const Setting &setting : getSettings()) {
         CAPTURE(std::string_view(setting.key));
+        if (std::string_view(setting.key).starts_with("debug."))
+            continue;
         const u32 jaHelp = countJapaneseLines(setting.help.ja);
         const u32 enHelp = countEnglishLines(setting.help.en);
         CHECK(jaHelp <= jaLines);
@@ -144,7 +150,7 @@ TEST_CASE("every page has rows") {
         CAPTURE(settingPageNames[page]);
         u32 rows = 0;
         for (const Setting &setting : getSettings())
-            rows += setting.page == static_cast<SettingPage>(page);
+            rows += setting.page == static_cast<SettingPage>(page) && setting.menuLabel;
         CHECK(rows > 0);
     }
 }

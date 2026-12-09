@@ -551,13 +551,13 @@ static int RunWindowsTests(Config cfg, string build, string? dirArg, TextWriter 
     Directory.CreateDirectory(GetPath("crash-driver"));
     File.WriteAllText(GetPath(Path.Combine("crash-driver", "script.txt")), "pace on\nmovie skip\nwait 600\nexit\n");
     var started = DateTime.Now;
-    var driver = Smt1For(crashExitTime, "crash-driver.log", $"--script={Path.Combine("crash-driver", "script.txt")}", "--crash=abort", "--log-dir=crash-driver");
+    var driver = Smt1For(crashExitTime, "crash-driver.log", $"--script={Path.Combine("crash-driver", "script.txt")}", "--hidden-windows", "--crash=abort", "--log-dir=crash-driver");
     RecordResult("crash-driver", driver.Status == 3 && DateTime.Now - started < TimeSpan.FromSeconds(10)
         && AnyFileMatches(GetPath("crash-driver"), "crash-*.txt", "making fault abort"));
 
     // A null page access in a player run reads 0, goes on and is logged once per code site.
     DeleteTree(GetPath("null-access"));
-    var nullRun = Smt1For(crashExitTime, "null-access.log", "--frames=30", "--crash=nullread", "--log-dir=null-access");
+    var nullRun = Smt1For(crashExitTime, "null-access.log", "--hidden-windows", "--frames=30", "--crash=nullread", "--log-dir=null-access");
     RecordResult("null-access", nullRun.Status == 0 && Regex.Matches(nullRun.Output, "null read gave 0").Count == 3
         && Regex.Matches(nullRun.Output, "null pointer (read|write) at 00000010").Count == 2);
 
@@ -565,7 +565,7 @@ static int RunWindowsTests(Config cfg, string build, string? dirArg, TextWriter 
     bool RunWindow(string logName, string gpuText, params string[] a)
     {
         DeleteTree(GetPath("logs"));
-        Smt1(logName, a);
+        Smt1(logName, a.Prepend("--hidden-windows").ToArray());
         string game = GetPath(Path.Combine("logs", "kichijoji.log"));
         if (!File.Exists(game) || new FileInfo(game).Length == 0) return false;
         string text = File.ReadAllText(game);

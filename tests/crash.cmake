@@ -11,7 +11,7 @@ if(WINDOW)
     file(MAKE_DIRECTORY "${OUT}")
     file(WRITE "${OUT}/script.txt" "pace on\nmovie skip\nframes 60\nwait 600\nexit\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "SDL_VIDEO_DRIVER=${VIDEO}" SDL_AUDIO_DRIVER=dummy "${SMT1}"
-        "--script=${OUT}/script.txt" "--settings=${OUT}/s.toml" --audio.master_volume=0 --crash=${KIND} ${extra}
+        "--script=${OUT}/script.txt" "--settings=${OUT}/s.toml" --hidden-windows --audio.master_volume=0 --crash=${KIND} ${extra}
         "--log-dir=${OUT}" WORKING_DIRECTORY "${OUT}" RESULT_VARIABLE code ERROR_VARIABLE log)
 else()
     execute_process(COMMAND "${SMT1}" --headless --frames=20 --crash=${KIND} ${extra} "--log-dir=${OUT}"

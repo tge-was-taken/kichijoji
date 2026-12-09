@@ -145,11 +145,17 @@ struct OnlineSettings {
     bool crashReports = true;  ///< send a crash's minidump, report and log
 };
 
+/// Settings of the program itself (docs/settings.md, group debug).
+struct DebugSettings {
+    bool console = false;  ///< Windows: show a console window with the log; read at start
+};
+
 /// Options of the native game, parsed once: defaults, then the settings file, then the command line.
 
 struct Config {
     bool headless = false;  ///< --headless: no window, vblanks as fast as the game waits
     bool uncapped = false;  ///< --uncapped: tests and benchmarks: a window, but vblanks as fast as the game waits, no audio device and no V-Sync
+    bool hiddenWindows = false;  ///< --hidden-windows: tests: every window is created hidden, so none shows or takes the focus
     bool timerVblanks = false;  ///< --timer-vblanks: threading tests: vblanks on the host clock, beside the game thread
     std::string frameLog;   ///< --frame-log=FILE: write each window present's end time (ns), vblank count, slot time, its frame's due time, position, time it got the swapchain image, slot step, shown frame serial and interpolation delay (ms); none when empty
     std::string stallLog;   ///< --stall-log=FILE: write each GameLoop frame's wall time and the game thread's waits by StallKind (us); none when empty
@@ -201,9 +207,10 @@ struct Config {
     PlaySettings play;
     LanguageSettings language;
     OnlineSettings online;
+    DebugSettings debug;
     bool onlineAsked = false;  ///< the settings file has online.crash_reports: the first-run screen was answered
     /// @return the config, or nothing when an option or a setting on the command line is unknown or malformed
     static std::optional<Config> parse(std::span<char *const> args);
-    static constexpr const char *usage = "usage: kichijoji [--headless] [--uncapped] [--timer-vblanks] [--frame-log=FILE] [--stall-log=FILE] [--gpu-log=FILE] [--frames=N] [--scale=N] [--disc=DIR] [--setup=IMAGE] [--patch=FILE] [--card=FILE] [--dump-frame=N[,N...]] [--dump-screen] [--dump-window[=WxH]] [--dump-movie=N] [--dump-audio=FILE] [--write-dump=FILE] [--write-dump-from=N] [--dump-primitives=FILE] [--play-dump=FILE] [--play-until=N] [--cut-dump=FILE] [--script=FILE] [--load-autosave] [--log-dir=DIR] [--settings=FILE] [--write-settings=FILE] [--dump-data=FILE] [--preset=vanilla+|original] [--GROUP.KEY=VALUE]";
+    static constexpr const char *usage = "usage: kichijoji [--headless] [--uncapped] [--timer-vblanks] [--hidden-windows] [--frame-log=FILE] [--stall-log=FILE] [--gpu-log=FILE] [--frames=N] [--scale=N] [--disc=DIR] [--setup=IMAGE] [--patch=FILE] [--card=FILE] [--dump-frame=N[,N...]] [--dump-screen] [--dump-window[=WxH]] [--dump-movie=N] [--dump-audio=FILE] [--write-dump=FILE] [--write-dump-from=N] [--dump-primitives=FILE] [--play-dump=FILE] [--play-until=N] [--cut-dump=FILE] [--script=FILE] [--load-autosave] [--log-dir=DIR] [--settings=FILE] [--write-settings=FILE] [--dump-data=FILE] [--preset=vanilla+|original] [--GROUP.KEY=VALUE]";
 };
 }

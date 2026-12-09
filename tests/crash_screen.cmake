@@ -12,7 +12,7 @@ endif()
 # The crash screen and the restarted game write to the same pipes, so the output holds all three processes. A second
 # fault would leave a crash screen without --dialog-answer waiting, so the run has a time limit below the test's.
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env "SDL_VIDEO_DRIVER=${VIDEO}" SDL_AUDIO_DRIVER=dummy "${SMT1}"
-    --frames=300 "--settings=${OUT}/s.toml" "--card=${OUT}/saves/memory-card.mcd" --audio.master_volume=0
+    --hidden-windows --frames=300 "--settings=${OUT}/s.toml" "--card=${OUT}/saves/memory-card.mcd" --audio.master_volume=0
     --crash=abort --dialog-answer=0 "--log-dir=${OUT}" --hang-seconds=${HANG_SECONDS} WORKING_DIRECTORY "${OUT}"
     TIMEOUT 150 RESULT_VARIABLE code OUTPUT_VARIABLE log ERROR_VARIABLE log)
 if(NOT code EQUAL 3)

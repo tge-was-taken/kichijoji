@@ -290,7 +290,7 @@ option(SMT_PUBLIC_RELEASE "Self update and crash reports" OFF)
 # Hidden --crash=KIND option for the crash tests; off for builds made for players.
 option(SMT_CRASH_TEST "Accept --crash=KIND" ON)
 # Units without native bodies of replace.tsv rows, so an archive is safe.
-add_library(core src/a2c.cpp src/bug.cpp src/config.cpp src/migrate.cpp src/font.cpp src/play.cpp src/rumble.cpp src/crash.cpp src/scrub.cpp src/log.cpp src/card_store.cpp src/disc_file.cpp src/disc_image.cpp src/display.cpp src/refresh.cpp
+add_library(core src/a2c.cpp src/bug.cpp src/config.cpp src/migrate.cpp src/font.cpp src/play.cpp src/rumble.cpp src/crash.cpp src/scrub.cpp src/log.cpp src/console.cpp src/card_store.cpp src/disc_file.cpp src/disc_image.cpp src/display.cpp src/refresh.cpp
     src/driver.cpp src/functions.cpp src/game.cpp src/memory.cpp src/settings.cpp src/setup.cpp src/requirements.cpp src/sha256.cpp src/update.cpp src/http.cpp src/vblank.cpp src/vcdiff.cpp "${bug_dir}/bug_entries.cpp"
     "${version_file}")
 add_dependencies(core version)
@@ -454,7 +454,7 @@ else()
     file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/kichijoji.desktop" CONTENT "[Desktop Entry]\nType=Application\nName=${SMT_APP_NAME}\nExec=$<TARGET_FILE:kichijoji>\nIcon=${icon_dir}/kichijoji.png\nCategories=Game;\n")
 endif()
 if(WIN32)
-    target_link_options(kichijoji PRIVATE -Wl,--pdb=$<TARGET_FILE_DIR:kichijoji>/kichijoji.pdb -Wl,-Map=$<TARGET_FILE_DIR:kichijoji>/kichijoji.map)
+    target_link_options(kichijoji PRIVATE -mwindows -Wl,--pdb=$<TARGET_FILE_DIR:kichijoji>/kichijoji.pdb -Wl,-Map=$<TARGET_FILE_DIR:kichijoji>/kichijoji.map)
 else()
     set_target_properties(kichijoji PROPERTIES ENABLE_EXPORTS ON)    # function names in crash reports
     if(NOT SMT_SANITIZER AND CMAKE_BUILD_TYPE STREQUAL "Release")
