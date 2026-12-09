@@ -14,11 +14,46 @@
 using namespace smt;
 
 namespace {
-SDL_Event makeKey(SDL_Keycode key) {
+SDL_Event makeKey(SDL_Keycode key, SDL_Keymod mod = SDL_KMOD_NONE) {
     SDL_Event event{};
     event.type = SDL_EVENT_KEY_DOWN;
     event.key.key = key;
+    event.key.mod = mod;
     return event;
+}
+
+SDL_Event makeMouse(SDL_EventType type, Rml::Vector2f at) {
+    SDL_Event event{};
+    event.type = type;
+    if (type == SDL_EVENT_MOUSE_MOTION) {
+        event.motion.x = at.x;
+        event.motion.y = at.y;
+    } else if (type == SDL_EVENT_MOUSE_WHEEL) {
+        event.wheel.mouse_x = at.x;
+        event.wheel.mouse_y = at.y;
+        event.wheel.y = -1;
+    } else {
+        event.button.button = SDL_BUTTON_LEFT;
+        event.button.x = at.x;
+        event.button.y = at.y;
+    }
+    return event;
+}
+
+Rml::Vector2f getCenter(Rml::Element *element) {
+    return element->GetAbsoluteOffset(Rml::BoxArea::Border) + element->GetBox().GetSize(Rml::BoxArea::Border) / 2.0f;
+}
+
+void click(Ui &ui, auto &screen, Rml::Vector2f at) {
+    screen.handleEvent(makeMouse(SDL_EVENT_MOUSE_MOTION, at));
+    screen.handleEvent(makeMouse(SDL_EVENT_MOUSE_BUTTON_DOWN, at));
+    screen.handleEvent(makeMouse(SDL_EVENT_MOUSE_BUTTON_UP, at));
+    ui.draw();
+}
+
+std::string getFocusId(Ui &ui) {
+    Rml::Element *focus = ui.context->GetFocusElement();
+    return focus ? focus->GetId() : "";
 }
 
 // The pixels with this RGB value.
@@ -409,5 +444,137 @@ TEST_CASE("the file browser's rows keep the list's width after going up into a l
     for (s32 i = 0; i < 22; ++i)
         browser.handleEvent(makeKey(SDLK_DOWN));
     checkLayout();
+    std::filesystem::remove_all(root);
+}
+
+TEST_CASE("Tab and Shift+Tab move through every setup element") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    SetupScreen screen(ui, {"disc.cue", {}}, "", "disc");
+    ui.draw();
+    const std::vector<std::string> order{"quit", "image", "image-value", "image-browse", "patch", "patch-value",
+        "patch-browse", "start"};
+    for (const std::string &id : order) {
+        screen.handleEvent(makeKey(SDLK_TAB));
+        CHECK(getFocusId(ui) == id);
+    }
+    for (auto id = order.rbegin() + 1; id != order.rend(); ++id) {
+        screen.handleEvent(makeKey(SDLK_TAB, SDL_KMOD_LSHIFT));
+        CHECK(getFocusId(ui) == *id);
+    }
+    CHECK(screen.state.input.image == "disc.cue");
+}
+
+TEST_CASE("the mouse hovers and clicks setup elements, and a click elsewhere keeps the focus") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    SetupScreen screen(ui, {}, "", "disc");
+    ui.draw();
+    Rml::ElementDocument *document = screen.document;
+    screen.handleEvent(makeMouse(SDL_EVENT_MOUSE_MOTION, getCenter(document->GetElementById("quit"))));
+    CHECK(document->GetElementById("quit")->IsPseudoClassSet("hover"));
+    click(ui, screen, {632, 200});
+    CHECK(getFocusId(ui) == "start");
+    screen.handleEvent(makeKey(SDLK_DOWN));
+    CHECK(getFocusId(ui) == "quit");
+    click(ui, screen, getCenter(document->GetElementById("patch-label")));
+    REQUIRE(screen.browser);
+    screen.handleEvent(makeKey(SDLK_ESCAPE));
+    CHECK(!screen.browser);
+    CHECK(getFocusId(ui) == "patch");
+    CHECK(!screen.ready);
+}
+
+TEST_CASE("a path typed or pasted into a setup row is its file") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    SetupScreen screen(ui, {"old.cue", {}}, "", "disc");
+    ui.draw();
+    Rml::ElementDocument *document = screen.document;
+    auto *value = static_cast<Rml::ElementFormControlInput *>(document->GetElementById("image-value"));
+    click(ui, screen, getCenter(value));
+    CHECK(getFocusId(ui) == "image-value");
+    CHECK(screen.editingRow == SetupRow::image);
+    CHECK(value->GetValue() == "old.cue");
+    screen.handleEvent(makeKey(SDLK_BACKSPACE));
+    CHECK(screen.state.input.image == "old.cue");
+    value->SetValue("");
+    SDL_Event text{};
+    text.type = SDL_EVENT_TEXT_INPUT;
+    text.text.text = " \"dir/new disc.cue\" ";
+    screen.handleEvent(text);
+    screen.handleEvent(makeKey(SDLK_RETURN));
+    CHECK(screen.state.input.image == "dir/new disc.cue");
+    CHECK(getFocusId(ui) == "image");
+    CHECK(value->GetValue() == "dir/new disc.cue");
+    click(ui, screen, getCenter(value));
+    screen.handleEvent(text);
+    screen.handleEvent(makeKey(SDLK_ESCAPE));
+    CHECK(!screen.ready);
+    CHECK(screen.state.input.image == "dir/new disc.cue");
+    screen.handleEvent(makeKey(SDLK_DOWN));
+    REQUIRE(SDL_SetClipboardText("'dir/patch.xdelta'"));
+    screen.handleEvent(makeKey(SDLK_V, SDL_KMOD_LCTRL));
+    CHECK(screen.state.input.patch == "dir/patch.xdelta");
+    CHECK(getTypedPath("  C:\\Games\\SMT1.cue\r\n") == "C:\\Games\\SMT1.cue");
+}
+
+TEST_CASE("a file dropped while typing is taken and the keys still move the focus") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    SetupScreen screen(ui, {}, "", "disc");
+    ui.draw();
+    click(ui, screen, getCenter(screen.document->GetElementById("image-value")));
+    REQUIRE(screen.editingRow == SetupRow::image);
+    SDL_Event drop{};
+    drop.type = SDL_EVENT_DROP_FILE;
+    drop.drop.data = "dir/disc.chd";
+    screen.handleEvent(drop);
+    drop.type = SDL_EVENT_DROP_COMPLETE;
+    drop.drop.data = nullptr;
+    screen.handleEvent(drop);
+    screen.update();
+    CHECK(screen.state.input.image == "dir/disc.chd");
+    CHECK(getFocusId(ui) == "image");
+    screen.handleEvent(makeKey(SDLK_DOWN));
+    CHECK(getFocusId(ui) == "patch");
+}
+
+TEST_CASE("the OS file dialog's choice fills its row and gives the focus back") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    SetupScreen screen(ui, {}, "", "disc");
+    screen.browserRow = SetupRow::patch;
+    screen.fileDialog = std::make_shared<FileDialogResult>();
+    screen.update();
+    CHECK(screen.fileDialog);
+    screen.fileDialog->file = "dir/patch.xdelta";
+    screen.update();
+    CHECK(!screen.fileDialog);
+    CHECK(screen.state.input.patch == "dir/patch.xdelta");
+    CHECK(getFocusId(ui) == "patch");
+    screen.browserRow = SetupRow::image;
+    screen.fileDialog = std::make_shared<FileDialogResult>();
+    screen.fileDialog->file = std::filesystem::path();
+    screen.fileDialog->failed = true;
+    screen.update();
+    CHECK(screen.browser);
+    CHECK(screen.state.input.image.empty());
+}
+
+TEST_CASE("the wheel scrolls the file browser's list") {
+    const std::filesystem::path root = std::filesystem::temp_directory_path() / "smt-browser-wheel";
+    std::filesystem::remove_all(root);
+    for (s32 i = 0; i < 40; ++i)
+        std::filesystem::create_directories(root / ("folder " + std::to_string(i)));
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    FileBrowser browser(ui, "Choose the disc", root, discExtensions);
+    ui.draw();
+    Rml::Element *rows = ui.context->GetDocument(0)->GetElementById("entries");
+    CHECK(rows->GetScrollTop() == 0);
+    browser.handleEvent(makeMouse(SDL_EVENT_MOUSE_WHEEL, getCenter(rows)));
+    ui.draw();
+    CHECK(rows->GetScrollTop() > 0);
     std::filesystem::remove_all(root);
 }

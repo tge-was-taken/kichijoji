@@ -2,8 +2,27 @@
 <head>
     <link type="text/rcss" href="screen.rcss"/>
     <style>
-        #image { nav-up: #quit; }
-        #quit { nav-down: #image; }
+        #image { nav-up: #quit; nav-down: #patch; }
+        #patch { nav-up: #image; nav-down: #start; }
+        #start { nav-up: #patch; nav-down: #quit; }
+        #quit { nav-up: #start; nav-down: #image; }
+        .row span, input, .browse { vertical-align: top; }
+        input { display: inline-block; width: 368px; height: 16px; overflow: hidden; white-space: nowrap; tab-index: auto; focus: auto; nav: none; }
+        input:focus { color: #b5b5b5; background-color: #081010; }
+        input selection { color: #081010; background-color: #00a5ce; }
+        .browse {
+            display: inline-block;
+            width: 64px;
+            margin-left: 8px;
+            border-width: 1px;
+            border-color: #6b7373 #101818 #101818 #6b7373;
+            background-color: #313939;
+            text-align: center;
+            tab-index: auto;
+            focus: auto;
+            nav: none;
+        }
+        .browse:hover, .browse:focus { color: #b58439; }
     </style>
 </head>
 <body>
@@ -11,8 +30,8 @@
     <h1 id="title"/>
     <p id="intro"/>
     <div class="rows">
-        <div id="image" class="row"><span id="image-label" class="label"/><span id="image-value" class="value"/></div>
-        <div id="patch" class="row"><span id="patch-label" class="label"/><span id="patch-value" class="value"/></div>
+        <div id="image" class="row"><span id="image-label" class="label"/><input id="image-value" type="text" class="value"/><button id="image-browse" class="browse"/></div>
+        <div id="patch" class="row"><span id="patch-label" class="label"/><input id="patch-value" type="text" class="value"/><button id="patch-browse" class="browse"/></div>
         <div id="start" class="row"/>
         <div id="quit" class="row"/>
     </div>

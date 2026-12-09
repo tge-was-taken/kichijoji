@@ -13,11 +13,12 @@
 
 namespace smt {
 namespace {
-constexpr s32 valueColumns = 56;
+constexpr s32 valueColumns = 46;
 constexpr const char *setupTitle = "Setup";
 constexpr const char *intro = "Choose your SMT1 (PlayStation 1) disc. For English, also choose the English patch.";
-constexpr const char *hints = "Enter/A choose  Del/X clear  Esc quit  Or drop files here";
+constexpr const char *hints = "Enter/A choose  Del/X clear  Ctrl+V paste  Esc quit  Or drop files";
 constexpr std::array<const char *, setupRowCount> setupRowIds{"image", "patch", "start", "quit"};
+constexpr std::array<const char *, 2> fileValueIds{"image-value", "patch-value"};
 constexpr const char *onlineTitle = "Updates and crash reports";
 constexpr const char *onlineIntro = "You can change these later in CONFIG.";
 constexpr const char *onlineUpdateText = "Gets new versions and asks to restart.";
@@ -31,10 +32,23 @@ void setText(Rml::ElementDocument *document, const char *id, std::string_view te
         element->SetInnerRML(rml);
 }
 
-// Shows the tail of `path`, or `unset` greyed out when it is empty.
+// Shows the tail of `path` in its text field, or `unset` greyed out when it is empty.
 void setValue(Rml::ElementDocument *document, const char *id, const std::filesystem::path &path, const char *unset) {
-    setText(document, id, path.empty() ? unset : getTextTail(path.string(), valueColumns));
-    document->GetElementById(id)->SetClass("unset", path.empty());
+    auto *input = static_cast<Rml::ElementFormControlInput *>(document->GetElementById(id));
+    const Rml::String text = path.empty() ? unset : getTextTail(getUtf8Text(path), valueColumns);
+    if (input->GetValue() != text)
+        input->SetValue(text);
+    input->SetClass("unset", path.empty());
+}
+
+bool isFileRow(SetupRow row) { return row == SetupRow::image || row == SetupRow::patch; }
+
+// The image or patch row whose text field is `element`.
+std::optional<SetupRow> findFileValue(Rml::Element *element) {
+    for (size_t i = 0; element && i < fileValueIds.size(); ++i)
+        if (element->GetId() == fileValueIds[i])
+            return static_cast<SetupRow>(i);
+    return std::nullopt;
 }
 
 // The row whose element is `element` or holds it, or -1.
@@ -58,16 +72,32 @@ SetupScreen::SetupScreen(Ui &ui, const SetupInput &input, const std::string &pro
     setText(document, "start", "Start");
     setText(document, "quit", "Quit");
     setText(document, "hints", hints);
+    setText(document, "image-browse", "Browse");
+    setText(document, "patch-browse", "Browse");
     ui.listen(document, "focus", [this](Rml::Event &event) {
         if (const s32 row = findRow(setupRowIds, event.GetTargetElement()); row >= 0)
             state.row = static_cast<SetupRow>(row);
+        if (const std::optional<SetupRow> row = findFileValue(event.GetTargetElement()); row && !state.busy) {
+            editingRow = row;
+            const std::filesystem::path &file = *row == SetupRow::patch ? state.input.patch : state.input.image;
+            auto *input = static_cast<Rml::ElementFormControlInput *>(event.GetTargetElement());
+            const std::string text = getUtf8Text(file);
+            input->SetValue(text);
+            selectText = true;
+        }
+    }, true);
+    ui.listen(document, "blur", [this](Rml::Event &event) {
+        if (editingRow && findFileValue(event.GetTargetElement()) == editingRow)
+            finishEditing(true);
     }, true);
     ui.listen(document, "click", [this](Rml::Event &event) {
         const s32 row = findRow(setupRowIds, event.GetTargetElement());
-        if (row < 0 || state.busy)
+        if (row < 0 || state.busy || findFileValue(event.GetTargetElement()))
             return;
         state.row = static_cast<SetupRow>(row);
-        if (state.row == SetupRow::image || state.row == SetupRow::patch)
+        if (isFileRow(state.row) && event.GetTargetElement()->GetId().ends_with("-browse"))
+            openFileDialog(state.row);
+        else if (isFileRow(state.row))
             openBrowser(state.row);
         else if (state.row == SetupRow::quit)
             ready = false;
@@ -84,15 +114,29 @@ SetupScreen::SetupScreen(Ui &ui, const SetupInput &input, const std::string &pro
             setup = std::async(std::launch::async, runSetup, input, this->disc, &progress);
         }
     });
+    // The text fields take their keys before the bubble phase.
     ui.listen(document, "keydown", [this](Rml::Event &event) {
         const auto key = event.GetParameter<s32>("key_identifier", 0);
+        if (editingRow && findFileValue(event.GetTargetElement()) &&
+            (key == Rml::Input::KI_RETURN || key == Rml::Input::KI_NUMPADENTER || key == Rml::Input::KI_ESCAPE)) {
+            event.StopPropagation();
+            finishEditing(key != Rml::Input::KI_ESCAPE);
+        }
+    }, true);
+    ui.listen(document, "keydown", [this](Rml::Event &event) {
+        const auto key = event.GetParameter<s32>("key_identifier", 0);
+        if (findFileValue(event.GetTargetElement()))
+            return;
         if (key == Rml::Input::KI_ESCAPE)
             ready = false;
         else if (key == Rml::Input::KI_DELETE || key == Rml::Input::KI_BACK) {
-            if (state.row == SetupRow::image)
-                state.input.image.clear();
-            else if (state.row == SetupRow::patch)
-                state.input.patch.clear();
+            if (isFileRow(state.row) && !state.busy)
+                setFile(state.row, {});
+        } else if (key == Rml::Input::KI_V && event.GetParameter<s32>("ctrl_key", 0) && isFileRow(state.row) && !state.busy) {
+            Rml::String text;
+            Rml::GetSystemInterface()->GetClipboardText(text);
+            if (const std::filesystem::path file = getTypedPath(text); !file.empty())
+                setFile(state.row, file);
         }
     });
     document->GetElementById(setupRowIds[static_cast<s32>(state.row)])->Focus(true);
@@ -108,10 +152,8 @@ void SetupScreen::handleEvent(const SDL_Event &event) {
     } else if (browser && event.type != SDL_EVENT_QUIT) {
         browser->handleEvent(event);
         if (browser->choice) {
-            if (!browser->choice->empty()) {
-                (browserRow == SetupRow::patch ? state.input.patch : state.input.image) = *browser->choice;
-                state.message.clear();
-            }
+            if (!browser->choice->empty())
+                setFile(browserRow, *browser->choice);
             browser.reset();
             document->GetElementById(setupRowIds[static_cast<s32>(browserRow)])->Focus(true);
         }
@@ -119,21 +161,71 @@ void SetupScreen::handleEvent(const SDL_Event &event) {
         ready = false;
     else if (state.busy)
         return;
-    else if (event.type == SDL_EVENT_DROP_FILE && event.drop.data)
-        addSetupFile(state, event.drop.data);
-    else
+    else if (event.type == SDL_EVENT_DROP_FILE && event.drop.data) {
+        if (editingRow)
+            document->GetElementById(setupRowIds[static_cast<s32>(*editingRow)])->Focus(true);
+        addSetupFile(state, getPathFromUtf8(event.drop.data));
+    } else
         ui.handleEvent(event);
 }
 
-void SetupScreen::openBrowser(SetupRow row) {
+void SetupScreen::setFile(SetupRow row, const std::filesystem::path &file) {
+    (row == SetupRow::patch ? state.input.patch : state.input.image) = file;
+    state.message.clear();
+}
+
+void SetupScreen::finishEditing(bool keep) {
+    const SetupRow row = *editingRow;
+    editingRow.reset();
+    auto *input = static_cast<Rml::ElementFormControlInput *>(document->GetElementById(fileValueIds[static_cast<s32>(row)]));
     const std::filesystem::path &current = row == SetupRow::patch ? state.input.patch : state.input.image;
-    std::filesystem::path start = current.empty() ? std::filesystem::path(state.input.image).parent_path() : current.parent_path();
+    if (const std::filesystem::path typed = getTypedPath(input->GetValue()); keep && typed != current)
+        setFile(row, typed);
+    input->SetValue("");
+    Rml::Element *rowElement = document->GetElementById(setupRowIds[static_cast<s32>(row)]);
+    if (document->GetFocusLeafNode() == input)
+        rowElement->Focus(true);
+    update();
+}
+
+std::filesystem::path SetupScreen::getStartFolder(SetupRow row) const {
+    const std::filesystem::path &current = row == SetupRow::patch ? state.input.patch : state.input.image;
+    const std::filesystem::path start = current.empty() ? state.input.image.parent_path() : current.parent_path();
+    return start.empty() ? disc.parent_path() : start;
+}
+
+void SetupScreen::openFileDialog(SetupRow row) {
+    if (fileDialog)
+        return;
+    browserRow = row;
+    fileDialog = std::make_shared<FileDialogResult>();
+    showFileDialog(ui.window, getStartFolder(row), row == SetupRow::patch ? "English patch" : "Disc images",
+        row == SetupRow::patch ? patchExtensions : discExtensions, fileDialog);
+}
+
+void SetupScreen::openBrowser(SetupRow row) {
     browserRow = row;
     browser = std::make_unique<FileBrowser>(ui, row == SetupRow::patch ? "Choose the English patch" : "Choose the disc",
-        start.empty() ? disc.parent_path() : start, row == SetupRow::patch ? patchExtensions : discExtensions);
+        getStartFolder(row), row == SetupRow::patch ? patchExtensions : discExtensions);
 }
 
 void SetupScreen::update() {
+    if (fileDialog) {
+        std::unique_lock lock(fileDialog->mutex);
+        if (fileDialog->file) {
+            const std::filesystem::path file = *fileDialog->file;
+            const bool failed = fileDialog->failed;
+            lock.unlock();
+            fileDialog.reset();
+            if (!file.empty())
+                setFile(browserRow, file);
+            if (ui.window)
+                SDL_RaiseWindow(ui.window);
+            document->GetElementById(setupRowIds[static_cast<s32>(browserRow)])->Focus(true);
+            if (failed)
+                openBrowser(browserRow);
+        }
+    }
     if (state.busy && setup.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         state.busy = false;
         state.message = setup.get();
@@ -143,8 +235,17 @@ void SetupScreen::update() {
             offerUnknownDisc(state);
     } else if (const s32 percent = progress.percent; state.busy)
         state.message = percent >= 0 ? "Reading the disc... " + std::to_string(percent) + "%" : "Setting up...";
-    setValue(document, "image-value", state.input.image, "(choose)");
-    setValue(document, "patch-value", state.input.patch, "(none)");
+    if (editingRow && selectText) {
+        // After the document update, which resets the selection of a changed value.
+        auto *input = static_cast<Rml::ElementFormControlInput *>(document->GetElementById(fileValueIds[static_cast<s32>(*editingRow)]));
+        document->UpdateDocument();
+        input->SetSelectionRange(0, static_cast<s32>(input->GetValue().size()));
+    }
+    selectText = false;
+    if (editingRow != SetupRow::image)
+        setValue(document, "image-value", state.input.image, "(choose)");
+    if (editingRow != SetupRow::patch)
+        setValue(document, "patch-value", state.input.patch, "(none)");
     setText(document, "message", state.message);
     document->SetClass("busy", state.busy);
 }
