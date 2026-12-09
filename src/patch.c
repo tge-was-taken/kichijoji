@@ -2391,7 +2391,7 @@ void bootUpdateSysMenu(tskTask_t *task)
 extern u8 m2dInitScroll_tbl[];
 void smtAddWideRange(u32 start, u32 size);
 void smtAddWideDraws(u32 anchor, const u32 *words, u32 count);
-void smtAddWideFrameRange(u32 start, u32 size, s32 inset, u32 color);
+void smtAddWideFrameRange(u32 start, u32 size, s32 inset);
 void smtAddWideSpreadRange(u32 start, u32 size);
 void smtAddWidePanel(u32 start, u32 size);
 
@@ -2643,13 +2643,12 @@ void m2dDrawMap(void)
 
 /* The view frame (hudViewFrameTask) is the frame art around the 4:3 picture in the field, the 2D map and battle:
    per flip 4 POLY_FT4 edges, 4 SPRT_16 corners and a DR_MODE. With widescreen its pieces move out to the screen's
-   edges and the top and bottom edges stretch; below a 3D view its sides widen in its colour up to the panels. The
+   edges and the top and bottom edges stretch; below a 3D view its sides widen up to the panels. The
    HUD panels (moon, money, MAG, compass and area name, encounter gauge) move to the wide picture's edge on their
    side, their text with them. */
 #define HUD_VIEW_FRAME 0x18       /* hudState: the view frame task */
 #define VIEW_FRAME_PACKETS 472    /* both flips */
 #define VIEW_FRAME_WIDTH 16
-#define VIEW_FRAME_COLOR 0x313129 /* 24-bit BGR */
 #define TASK_TYPE 0x18            /* u32 the id tskCreate gave it */
 
 static const struct {
@@ -2670,7 +2669,7 @@ static void addWideHud(void)
         return;
     u32 task = A2C_MEM(u32, A2C_ADDR(hudState), HUD_VIEW_FRAME);
     if (task && A2C_MEM(u32, task, TASK_FUNC) == A2C_ADDR(hudViewFrameTask))
-        smtAddWideFrameRange(TASK_WORK(task), VIEW_FRAME_PACKETS, VIEW_FRAME_WIDTH, VIEW_FRAME_COLOR);
+        smtAddWideFrameRange(TASK_WORK(task), VIEW_FRAME_PACKETS, VIEW_FRAME_WIDTH);
     for (u32 i = 0; i < sizeof(wideHudPanels) / sizeof(wideHudPanels[0]); i++) {
         task = A2C_MEM(u32, A2C_ADDR(hudState), wideHudPanels[i].slot);
         if (task && A2C_MEM(u32, task, TASK_TYPE) == wideHudPanels[i].type)

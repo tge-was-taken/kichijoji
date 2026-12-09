@@ -1528,15 +1528,15 @@ TEST_CASE("widescreen draws the 2D map's packets across the wide screen and its 
     CHECK(readScreenPixel(scene, screen, offset - 40, 10) == 0);
 }
 
-TEST_CASE("widescreen moves the frame art to the screen's edges and draws 3D or its colour below the 3D view") {
+TEST_CASE("widescreen moves the frame art to the screen's edges and draws 3D or the frame's fill below the 3D view") {
     Scene scene({.widescreen = Widescreen::wide16x9});
     ScreenTable &table = getGte().screenTable;
     REQUIRE(table.isEnabled());
     const s32 offset = (428 - 320) / 2;
     const GameAddr side = scene.packets.add({0x60FF0000, getXy(0, 0), getXy(16, 240)});
     const GameAddr bar = scene.packets.add({0x2800FF00, getXy(0, 230), getXy(320, 230), getXy(0, 240), getXy(320, 240)});
-    scene.renderer->addWideFrameRange(side, 12, 16, 0x00FFFF);
-    scene.renderer->addWideFrameRange(bar, 20, 16, 0x00FFFF);
+    scene.renderer->addWideFrameRange(side, 12, 16);
+    scene.renderer->addWideFrameRange(bar, 20, 16);
     scene.renderer->clearImage({0, 0, 320, 240}, 0);
     scene.renderer->moveImage({0, 0, 2, 1}, 0, 0);
     setBuffer(scene, 0);
@@ -1573,7 +1573,7 @@ TEST_CASE("widescreen moves the frame art to the screen's edges and draws 3D or 
     CHECK(readScreenPixel(scene, screen, offset + 4, 100) == 0);
     CHECK(readScreenPixel(scene, screen, offset + 4, 200) == 0xFF0000);
     CHECK(readScreenPixel(scene, screen, 30, 100) == 0);
-    CHECK(readScreenPixel(scene, screen, 30, 200) == 0x00FFFF);
+    CHECK(readScreenPixel(scene, screen, 30, 200) == 0);
     CHECK(readScreenPixel(scene, screen, offset + 150, 20) == screenRed);
     CHECK(readScreenPixel(scene, screen, 30, 142) == screenRed);
     // VRAM has the 4:3 frame as drawn.
@@ -1585,7 +1585,7 @@ TEST_CASE("widescreen fades the 3D drawn below the 3D view with the rest of the 
     ScreenTable &table = getGte().screenTable;
     REQUIRE(table.isEnabled());
     const GameAddr side = scene.packets.add({0x60FF0000, getXy(0, 0), getXy(16, 240)});
-    scene.renderer->addWideFrameRange(side, 12, 16, 0x00FFFF);
+    scene.renderer->addWideFrameRange(side, 12, 16);
     scene.renderer->clearImage({0, 0, 320, 240}, 0);
     scene.renderer->moveImage({0, 0, 2, 1}, 0, 0);
     setBuffer(scene, 0);
@@ -1615,7 +1615,7 @@ TEST_CASE("widescreen fades the 3D drawn below the 3D view with the rest of the 
     const u32 inView = readScreenPixel(scene, screen, 54 + 150, 20), beside = readScreenPixel(scene, screen, 30, 142);
     CHECK(inView != screenRed);
     CHECK(beside != screenRed);
-    CHECK(beside != 0x00FFFF);
+    CHECK(beside != 0);
 }
 
 TEST_CASE("widescreen moves HUD panels and the text inside them to the wide screen's edge on their side") {

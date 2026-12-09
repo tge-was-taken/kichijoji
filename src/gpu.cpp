@@ -442,8 +442,8 @@ extern "C" s32 smtGetWideMargin(void) { return renderer().getWideMargin(); }
 extern "C" void smtAddWideRange(u32 start, u32 size) { renderer().addWideRange(start, size); }
 extern "C" void smtAddWidePanel(u32 start, u32 size) { renderer().addWidePanel(start, size); }
 extern "C" void smtAddWideSpreadRange(u32 start, u32 size) { renderer().addWideSpreadRange(start, size); }
-extern "C" void smtAddWideFrameRange(u32 start, u32 size, s32 inset, u32 color) {
-    renderer().addWideFrameRange(start, size, inset, color);
+extern "C" void smtAddWideFrameRange(u32 start, u32 size, s32 inset) {
+    renderer().addWideFrameRange(start, size, inset);
 }
 extern "C" void smtAddWideDraws(u32 anchor, const u32 *words, u32 count) {
     renderer().addWideDraws(anchor, {words, count});

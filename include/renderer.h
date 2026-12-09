@@ -105,6 +105,7 @@ struct DrawKey {
     Blend blend = Blend::opaque;
     bool texelBlend = false;  ///< only texels with the STP bit blend (a semi transparent textured primitive)
     bool setMask = false;
+    bool wideCopy = false;  ///< samples the wide copy of a screen copy (Redraw::copies), not the sample copy
     VramRect area;  ///< the draw area
     bool operator==(const DrawKey &) const = default;
 };
@@ -193,6 +194,10 @@ struct Transfer {
     Kind kind = Kind::upload;
     VramRect rect, source;   ///< rect: the destination, clipped to VRAM
     std::vector<u16> pixels; ///< upload: rect.w x rect.h
+    /// A copy of a wide frame's pixels: `wideRect` of its wide target, `wideSerial` its kept frame, goes to the wide
+    /// copy at the same place. Empty for others.
+    VramRect wideRect;
+    u64 wideSerial = 0;
 };
 
 /// A submit's GPU work as a hash, and the cells of VRAM and of the sample copy it reads and writes.
@@ -299,8 +304,8 @@ struct Renderer {
     /// The 2D map's wide view for the next frame: GP0 `words` only the wide picture draws, after the packet `anchor`.
     void addWideDraws(GameAddr anchor, std::span<const u32> words);
     /// Frame art for the next frame: draws from packets in [start, start + size) move out to the wide picture's edges.
-    /// `inset`: its width inside the 4:3 picture; `color` (24-bit) fills its sides beside the panels below 3D.
-    void addWideFrameRange(GameAddr start, u32 size, s32 inset, u32 color);
+    /// `inset`: its width inside the 4:3 picture.
+    void addWideFrameRange(GameAddr start, u32 size, s32 inset);
     /// Draws from packets in [start, start + size) in the next frame move out to the wide picture's edges.
     void addWideSpreadRange(GameAddr start, u32 size);
     /// A HUD panel's packets in the next frame (WidePanel).
@@ -439,6 +444,8 @@ struct Renderer {
     /// (the wide frames by kept frame serial, then the images between two frames), and their vertices.
     std::unique_ptr<Redraw> redraw;
     std::array<SDL_GPUTexture *, 2 + maxInBetweens> redrawTargets{};
+    /// The wide frames' pixels the game's screen copies took, at their places in the wide target (Redraw::copies).
+    SDL_GPUTexture *wideCopyTexture = nullptr;
     u32 redrawWidth = 0;
     /// Reads the view of the frame's 3D at an OT walk; set by the runtime, null: no 3D view.
     void (*readView)(FrameView &view) = nullptr;

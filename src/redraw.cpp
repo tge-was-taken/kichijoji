@@ -213,13 +213,23 @@ Vec3 getMovedPoint(Vec3 c, const FrameView &view, const Camera &camera, const Ca
     return {c.x + (to.x - from.x), c.y + (to.y - from.y), c.z + (to.z - from.z)};
 }
 
+// The rows a screen effect or a picture over the 2D map covers at least.
+constexpr s32 minScreenHeight = 100;
+// The view frame's width around the 4:3 picture (patch.c VIEW_FRAME_WIDTH).
+constexpr s32 frameArtWidth = 16;
+
+// A fill's 15-bit color as a GP0 24-bit one.
+u32 getFillColor(u16 color) {
+    return (color & 0x1F) << 3 | (color >> 5 & 0x1F) << 11 | (color >> 10 & 0x1F) << 19;
+}
+
 // A 2D draw over most of the 4:3 picture's height: untextured across it, edge to edge or inside the frame art (a
 // fade, flash or tint), or semi-transparent from one of its edges (an overlay, as the dream's haze in two halves).
 bool isScreenEffect(const KeptDraw &draw, const VramRect &bounds, const KeptFrame &frame) {
-    constexpr s32 minHeight = 100, minOverlayWidth = 120;
+    constexpr s32 minOverlayWidth = 120;
     const bool polygon = draw.code >= 0x20 && draw.code < 0x40;
     const bool rectangle = draw.code >= 0x60 && draw.code < 0x80 && !(draw.code & 0x18);
-    if (!(polygon || rectangle) || bounds.h < minHeight)
+    if (!(polygon || rectangle) || bounds.h < minScreenHeight)
         return false;
     const s32 left = frame.area.x + frame.frameInset, right = frame.area.x + frame.area.w - frame.frameInset;
     const bool fromLeft = bounds.x <= left, toRight = bounds.x + bounds.w >= right;
@@ -296,8 +306,8 @@ void Redraw::startFrame(const VramRect &area, u16 color, u32 entry) {
     nextMap = {};
     frame.frameArt = 0;
     frame.bottom3d = -1;
+    frame.map2d = false;
     frame.frameInset = map.margin ? map.frameInset : 0;
-    frame.frameColor = map.frameColor;
     frame.coveredLeft.reset();
     frame.coveredRight.reset();
     frame.covered = false;
@@ -314,6 +324,58 @@ void Redraw::startFrame(const VramRect &area, u16 color, u32 entry) {
 void Redraw::spoil(const VramRect &rect) {
     if (KeptFrame *frame = getCurrent(); frame && intersects(frame->area, rect))
         frame->clean = false;
+}
+
+VramRect Redraw::addCopy(const VramRect &source, const VramRect &dest) {
+    dropCopies(dest);
+    const KeptFrame *frame = getCurrent();
+    if (!wideMargin || !frame || !frame->clean || frame->area.w != static_cast<s32>(screenWidth) ||
+        frame->area.h < static_cast<s32>(screenHeight) || !contains(frame->area, source))
+        return {};
+    // Where it reaches the frame art, it takes the wide picture out to its edge.
+    const s32 left = source.x - frame->area.x, right = left + source.w;
+    const s32 wideLeft = left <= frameArtWidth ? 0 : left + wideMargin;
+    const s32 wideRight = right >= frame->area.w - frameArtWidth ? frame->area.w + 2 * wideMargin : right + wideMargin;
+    ScreenCopy copy;
+    copy.dest = dest;
+    copy.wide = {wideLeft, source.y - frame->area.y, wideRight - wideLeft, source.h};
+    copy.toWideX = left + wideMargin - dest.x;
+    copy.toWideY = source.y - frame->area.y - dest.y;
+    std::erase_if(copies, [&](const ScreenCopy &other) { return intersects(other.wide, copy.wide); });
+    copies.push_back(copy);
+    return copy.wide;
+}
+
+void Redraw::dropCopies(const VramRect &rect) {
+    std::erase_if(copies, [&](const ScreenCopy &copy) { return intersects(copy.dest, rect); });
+}
+
+void Redraw::findCopy(KeptDraw &draw, std::span<const u32> words) const {
+    const bool texturedQuad = draw.code >= 0x20 && draw.code < 0x40 && (draw.code & 0x0C) == 0x0C;
+    if (copies.empty() || !texturedQuad)
+        return;
+    const VertexWords vertexWords = getVertexWords(words);
+    const u32 page = words[vertexWords.index[1] + 1] >> 16;
+    if ((page >> 7 & 3) != 2)
+        return;
+    s32 uMin = 0xFF, vMin = 0xFF, uMax = 0, vMax = 0;
+    for (u32 k = 0; k < vertexWords.count; ++k) {
+        const u32 uv = words[vertexWords.index[k] + 1];
+        uMin = std::min<s32>(uMin, uv & 0xFF);
+        uMax = std::max<s32>(uMax, uv & 0xFF);
+        vMin = std::min<s32>(vMin, uv >> 8 & 0xFF);
+        vMax = std::max<s32>(vMax, uv >> 8 & 0xFF);
+    }
+    const s32 baseX = static_cast<s32>(page & 0xF) * 64, baseY = static_cast<s32>(page >> 4 & 1) * 256;
+    const VramRect sampled{baseX + uMin, baseY + vMin, uMax - uMin + 1, vMax - vMin + 1};
+    for (const ScreenCopy &copy : copies)
+        if (contains(copy.dest, sampled)) {
+            draw.copied = true;
+            draw.copyX = baseX + copy.toWideX;
+            draw.copyY = baseY + copy.toWideY;
+            draw.copyWide = copy.wide;
+            return;
+        }
 }
 
 void Redraw::keepFill(const VramRect &rect, u16 color, u32 entry) {
@@ -364,9 +426,13 @@ void Redraw::keepDraw(const DrawState &before, std::span<const u32> words, const
         draw.is3d = found == vertexWords.count && found > 0;
     }
     const auto inside = [&](const auto &range) { return address >= range.first && address < range.second; };
+    if (wideMargin && !draw.is3d)
+        findCopy(draw, words);
     bool addFrameCopy = false;
     if (draw.is3d && !frame->frameArt)
         frame->bottom3d = std::max(frame->bottom3d, before.bottom - frame->area.y);
+    if (draw.wide && !frame->frameArt)
+        frame->map2d = true;
     if (map.margin && !draw.is3d && std::ranges::any_of(map.frameRanges, inside)) {
         if (!frame->frameArt)
             frame->frameArt = static_cast<u32>(frame->draws.size() - 1);
@@ -377,7 +443,7 @@ void Redraw::keepDraw(const DrawState &before, std::span<const u32> words, const
         draw.wide = true;
     } else if (map.margin && !draw.is3d && !draw.wide && placePanelDraw(*frame, draw, address, command.bounds)) {
         draw.wide = true;
-    } else if (wideMargin && !draw.is3d && !draw.wide && isScreenEffect(draw, command.bounds, *frame)) {
+    } else if (wideMargin && !draw.is3d && !draw.wide && !draw.copied && isScreenEffect(draw, command.bounds, *frame)) {
         widenDraw(*frame, draw);
         draw.wide = true;
         draw.effect = true;
@@ -386,7 +452,7 @@ void Redraw::keepDraw(const DrawState &before, std::span<const u32> words, const
         draw.state.left = std::max(draw.state.left, frame->area.x + frame->frameInset);
         draw.state.right = std::min(draw.state.right, frame->area.x + frame->area.w - frame->frameInset - 1);
     }
-    if (wideMargin && !draw.is3d && !draw.wide && frame->bottom3d >= 0 && !frame->covered)
+    if (wideMargin && !draw.is3d && !draw.wide && (frame->bottom3d >= 0 || frame->map2d) && !frame->covered)
         addCover(*frame, draw, command.bounds);
     if (addFrameCopy)
         addDraw(*frame, before, words, entry).frameCopy = true;
@@ -428,7 +494,9 @@ void Redraw::addCover(KeptFrame &frame, const KeptDraw &draw, const VramRect &bo
         if (bounds.x <= right && right < bounds.x + bounds.w)
             frame.coveredRight.set(static_cast<u32>(row));
     }
-    for (s32 row = frame.frameInset; row <= frame.bottom3d; ++row)
+    // Over a 2D map the picture covers most of the 4:3 picture's height from its top.
+    const s32 lastRow = frame.bottom3d >= 0 ? frame.bottom3d : frame.frameInset + minScreenHeight - 1;
+    for (s32 row = frame.frameInset; row <= lastRow; ++row)
         if (!frame.coveredLeft[static_cast<u32>(row)] || !frame.coveredRight[static_cast<u32>(row)])
             return;
     frame.covered = true;
@@ -944,22 +1012,23 @@ VramRect Redraw::buildImage(const KeptFrame &kept, u32 from, float t, bool moved
         const KeptDraw &draw = frame->draws[i];
         if (draw.fill) {
             // The frame's own fill covers the target's width.
-            const u32 color = (draw.color & 0x1F) << 3 | (draw.color >> 5 & 0x1F) << 11 | (draw.color >> 10 & 0x1F) << 19;
             addFill(i == 0 ? VramRect{originX, frame->area.y, static_cast<s32>(targetWidth), frame->area.h} : draw.rect,
-                color, draw.entry);
+                getFillColor(draw.color), draw.entry);
             continue;
         }
         if (draw.frameCopy && !sides)
             continue;
         if (sides && i == frame->frameArt) {
-            // The sides below the 3D view: the frame's colour, then the 3D scene drawn again over it.
+            // The sides below the 3D view: the frame's fill, as where the 3D view has nothing, then the 3D scene drawn
+            // again over it. Under a picture over the 3D they keep its black bars.
             const s32 y = frame->area.y + sideTop, h = sideBottom - sideTop;
             const s32 inner = frame->area.x + frame->frameInset, right = frame->area.x + frame->area.w - frame->frameInset;
             const VramRect left{originX, y, inner - originX, h};
             const VramRect rightSide{right, y, originX + static_cast<s32>(targetWidth) - right, h};
-            addFill(left, frame->frameColor, draw.entry);
-            addFill(rightSide, frame->frameColor, draw.entry);
             if (wide3d && !frame->covered) {
+                const u32 fill = getFillColor(frame->draws.front().color);
+                addFill(left, fill, draw.entry);
+                addFill(rightSide, fill, draw.entry);
                 // Decoded once for the left side; the right side takes copies of its spans.
                 const VramRect leftArea{left.x - originX, y - originY, left.w, h};
                 const std::size_t firstSpan = spans.size();
