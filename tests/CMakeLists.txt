@@ -132,6 +132,12 @@ add_game_test(interpolation      interpolation   600     ""
 # Widescreen black sides beside the antique shop's picture over the 3D.
 add_game_test(wide-shop          wide_shop       300     ""
     "-DSCRIPT=${CMAKE_SOURCE_DIR}/driver/scripts/shop_antique.txt")
+# The 2D map's fade out darkens the wide sides with the middle.
+add_game_test(wide-fade          wide_fade       300     ""
+    "-DPNGCOUNT=${SMT_TOOLS}/pngcount" "-DSCRIPT=${CMAKE_SOURCE_DIR}/driver/scripts/walk_map.txt")
+# The dream hall's haze keeps its 4:3 place at 16:9, the sides without frame art gray.
+add_game_test(wide-haze          wide_haze       300     ""
+    "-DPNGCOUNT=${SMT_TOOLS}/pngcount" "-DSCRIPT=${CMAKE_SOURCE_DIR}/driver/scripts/dream_panel.txt")
 # Images between frames cover the wide edges through the dungeon's turns and steps at 16:9 and 21:9.
 add_game_test(interpolation-coverage interpolation_coverage 600 ""
     "-DPNGCOUNT=${SMT_TOOLS}/pngcount" "-DSCRIPT=${CMAKE_SOURCE_DIR}/driver/scripts/walk_dungeon.txt")
