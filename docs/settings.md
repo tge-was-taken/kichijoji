@@ -66,7 +66,7 @@ at the next `DrawSync` with VRAM kept.
 
 | Key | Values |
 |---|---|
-| render.internal_scale | 1-8: the VRAM target at N x 1024 by N x 512; 1 (original) is the PS1's exact path |
+| render.internal_scale | auto (vanilla+: the smallest whole multiple of 240 lines that covers the window, up to 8, refit when the window or display changes), 1-8 (the VRAM target at N x 1024 by N x 512); 1 (original) is the PS1's exact path |
 | render.dithering | original (the PS1's 4x4 pattern), off (true colour, 8 bits per channel, no pattern) |
 
 - The two are independent. "original" at a scale above 1 dithers in blocks of one 1x pixel, so the downsampled image
@@ -110,7 +110,7 @@ present).
 | render.texture_filtering | nearest (original), bilinear (textured 3D polygons only) |
 | display.brightness | 50-200 %: each channel to the power 100 / percent; 100 (original) is the screen as drawn |
 | display.overscan_crop | none (original), safe_area (the middle 288x216 of 320x240, still 4:3) |
-| display.screen_filter | nearest (original), sharp_bilinear (whole pixels blend only in the band between two); crt (part 4) |
+| display.screen_filter | nearest (original), sharp_bilinear (vanilla+; whole pixels blend only in the band between two); crt (part 4) |
 
 - Bilinear needs the screen table as subpixel does, so it is on when either setting asks for it: a polygon with a
   vertex word in the table is 3D. Its textured polygons get the vertex flag `filtered` and the quad's UV range
@@ -168,8 +168,8 @@ Item 2a: frame interpolation and widescreen (RENDER page, preview live, applied 
 | Key | Values |
 |---|---|
 | render.frame_interpolation | false (original), true (vanilla+): images between the game's frames, up to display.fps_cap; adds a few ms of delay (below) |
-| render.widescreen | off (original and vanilla+), 16:9 (428x240), 21:9 (560x240) |
-| render.wide_fov | percent 70..100 step 5, 85 default, 100 original: the 3D field of view with widescreen on |
+| render.widescreen | off (original), auto (vanilla+): matches the display's aspect, 4:3 or taller is off, up to 16:10 is 16:9, wider is 21:9; 16:9 (428x240), 21:9 (560x240) |
+| render.wide_fov | percent 70..100 step 5, 100 with both presets (85 for a bare renderer): the 3D field of view with widescreen on |
 
 - Kept frames (`src/redraw.cpp`): a fill of at least 256x224 (the game's ClearImage of the back buffer) starts one;
   each draw inside its area is kept with its GP0 words, the state before it and its vertices' screen table points.
@@ -411,13 +411,13 @@ equals off byte for byte.
 ### Presets
 
 The PRESET row is the first row of the GAMEPLAY page: VANILLA+ or ORIGINAL, neither lit when the settings match no
-preset. A preset sets the GAMEPLAY, DIFFICULTY and RENDER pages and V-Sync, integer scale, brightness, overscan crop
-and rumble; the text language and the other display, audio and control rows keep their values.
+preset. A preset sets the GAMEPLAY, DIFFICULTY and RENDER pages and V-Sync, integer scale, brightness, overscan crop,
+screen filter and rumble; the text language and the other display, audio and control rows keep their values.
 
 | Preset | Values |
 |---|---|
-| vanilla+ (default) | The defaults: both bug fix switches, save states, autosave, default names, movie subtitles, V-Sync, rumble and frame interpolation on; the rest as the original |
-| original | The PlayStation 1 game as it was: those nine off |
+| vanilla+ (default) | The defaults: both bug fix switches, save states, autosave, default names, movie subtitles, V-Sync, rumble, frame interpolation and the screen filter (sharp bilinear) on; render internal scale auto, dithering off, subpixel geometry, bilinear textures, widescreen auto and wide FOV 100 |
+| original | The PlayStation 1 game as it was: those off and back to the PS1's values (internal scale 1, dithering, geometry, nearest textures, screen filter nearest, widescreen off, wide FOV 100) |
 
 Headless runs apply original before the settings file; `--preset=vanilla+|original` applies a preset after it.
 

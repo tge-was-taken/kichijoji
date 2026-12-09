@@ -146,6 +146,10 @@ struct Display {
 
     /// The refresh rate of the window's display in Hz, set by the window; 60 until then.
     std::atomic<double> refreshRate{60};
+    /// The window's pixel height, set by the window: render.internal_scale auto fits the window it draws into.
+    std::atomic<s32> windowPixelHeight{0};
+    /// render.widescreen auto resolved for the window's display, set by the window: what the renderer draws.
+    std::atomic<Widescreen> widescreen{Widescreen::off};
     /// Images shown per second at most, 0 none; set by the window: display.fps_cap, with V-Sync a whole number of
     /// refreshes apart.
     std::atomic<double> fpsCap{0};

@@ -863,9 +863,12 @@ CellMask &CellMask::operator|=(const CellMask &other) {
 
 Renderer::Renderer(Memory &memory, Gpu &gpu, Display &display, const RenderSettings &settings)
     : memory(memory), gpu(gpu), display(display), settings(settings), vram(vramPixels), redraw(std::make_unique<Redraw>()) {
-    this->settings.internalScale = std::clamp(settings.internalScale, 1u, maxInternalScale);
-    getGte().screenTable.setEnabled(usesScreenTable(settings));
-    getGte().viewPercent = getViewPercent(settings);
+    this->settings.internalScale = std::clamp(getResolvedInternalScale(settings.internalScale,
+        display.windowPixelHeight.load()), 1u, maxInternalScale);
+    if (this->settings.widescreen == Widescreen::automatic)
+        this->settings.widescreen = display.widescreen.load();
+    getGte().screenTable.setEnabled(usesScreenTable(this->settings));
+    getGte().viewPercent = getViewPercent(this->settings);
     redraw->wideMargin = getWideMargin();
     if (gpu.mode != GpuMode::none) {
         gpu.addUser({[](void *self) { static_cast<Renderer *>(self)->releaseDevice(); }, nullptr, this});
@@ -1468,7 +1471,10 @@ void Renderer::applyRequestedSettings() {
         requested.reset();
     }
     waitForSubmitThread();
-    next.internalScale = std::clamp(next.internalScale, 1u, maxInternalScale);
+    next.internalScale = std::clamp(getResolvedInternalScale(next.internalScale, display.windowPixelHeight.load()),
+        1u, maxInternalScale);
+    if (next.widescreen == Widescreen::automatic)
+        next.widescreen = display.widescreen.load();
     if (next == settings)
         return;
     logInfo("renderer: internal scale %u, dithering %s, geometry %s, textures %s, interpolation %s, width %u", next.internalScale,
