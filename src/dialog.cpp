@@ -5,12 +5,65 @@
 #include "ui.h"
 #include <RmlUi/Core.h>
 #include <SDL3/SDL.h>
+#include <string_view>
+#include <utility>
 
 namespace smt {
 namespace {
 constexpr const char *buttonIdPrefix = "button-";
 bool dialogsEnabled = false;
 std::optional<s32> dialogAnswer;
+
+enum class NoteBlock : u8 { none, title, heading, item, paragraph };
+constexpr const char *noteBlockClasses[] = {"", "title", "heading", "item", "paragraph"};
+
+// RML for Markdown notes: # and ## headings, - and * items with their wrapped lines, paragraphs; backticks dropped.
+std::string getNotesRml(std::string_view markdown) {
+    std::string rml, block;
+    NoteBlock kind = NoteBlock::none;
+    const auto close = [&] {
+        if (kind == NoteBlock::none)
+            return;
+        std::erase(block, '`');
+        rml += std::string("<div class=\"") + noteBlockClasses[static_cast<u32>(kind)] + "\">" +
+            (kind == NoteBlock::item ? "<div class=\"bullet\">-</div>" : "") +
+            Rml::StringUtilities::EncodeRml(block) + "</div>";
+        kind = NoteBlock::none;
+        block.clear();
+    };
+    constexpr std::pair<std::string_view, NoteBlock> markers[] = {
+        {"# ", NoteBlock::title}, {"## ", NoteBlock::heading}, {"- ", NoteBlock::item}, {"* ", NoteBlock::item}};
+    while (!markdown.empty()) {
+        const std::size_t end = markdown.find('\n');
+        std::string_view line = markdown.substr(0, end);
+        markdown.remove_prefix(end == std::string_view::npos ? markdown.size() : end + 1);
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' '))
+            line.remove_suffix(1);
+        while (!line.empty() && line.front() == ' ')
+            line.remove_prefix(1);
+        if (line.empty()) {
+            close();
+            continue;
+        }
+        NoteBlock start = NoteBlock::paragraph;
+        for (const auto &[marker, markerKind] : markers)
+            if (line.starts_with(marker)) {
+                line.remove_prefix(marker.size());
+                start = markerKind;
+                break;
+            }
+        // A line of text goes on an open item or paragraph; a heading is one line.
+        if (start == NoteBlock::paragraph && (kind == NoteBlock::item || kind == NoteBlock::paragraph))
+            block += ' ';
+        else {
+            close();
+            kind = start;
+        }
+        block += line;
+    }
+    close();
+    return rml;
+}
 
 // The button whose element is `element` or holds it, or -1.
 s32 findButton(Rml::Element *element) {
@@ -23,7 +76,8 @@ s32 findButton(Rml::Element *element) {
 
 DialogScreen::DialogScreen(Ui &ui, Dialog dialog) : dialog(std::move(dialog)), ui(ui), document(ui.loadDocument("dialog.rml")) {
     document->GetElementById("title")->SetInnerRML(Rml::StringUtilities::EncodeRml(this->dialog.title));
-    document->GetElementById("text")->SetInnerRML(Rml::StringUtilities::EncodeRml(this->dialog.text));
+    document->GetElementById("message")->SetInnerRML(Rml::StringUtilities::EncodeRml(this->dialog.text));
+    document->GetElementById("notes")->SetInnerRML(getNotesRml(this->dialog.notes));
     Rml::Element *rows = document->GetElementById("buttons");
     for (std::size_t i = 0; i < this->dialog.buttons.size(); ++i) {
         Rml::ElementPtr row = document->CreateElement("div");
@@ -59,10 +113,24 @@ void DialogScreen::press(s32 button) {
 }
 
 void DialogScreen::handleEvent(const SDL_Event &event) {
+    const auto isPressed = [&](SDL_Keycode key, SDL_GamepadButton button) {
+        return (event.type == SDL_EVENT_KEY_DOWN && event.key.key == key) ||
+            (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && event.gbutton.button == button);
+    };
     if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
         choice = dialog.cancel;
+    else if (isPressed(SDLK_PAGEUP, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER))
+        scrollText(-1);
+    else if (isPressed(SDLK_PAGEDOWN, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER))
+        scrollText(1);
     else
         ui.handleEvent(event);
+}
+
+void DialogScreen::scrollText(s32 pages) {
+    constexpr float lineHeight = 16.0f;
+    Rml::Element *text = document->GetElementById("text");
+    text->SetScrollTop(text->GetScrollTop() + static_cast<float>(pages) * (text->GetClientHeight() - lineHeight));
 }
 
 void enableDialogs(bool enabled) { dialogsEnabled = enabled; }

@@ -175,6 +175,39 @@ TEST_CASE("Esc answers a dialog with its cancel button") {
     CHECK(dialog.choice == 1);
 }
 
+TEST_CASE("a dialog's text spans the box, Markdown notes scroll with it and the buttons stay below") {
+    Gpu gpu(GpuMode::offscreen);
+    Ui ui(gpu, nullptr);
+    std::string notes = "# Kichijoji 9.9.9\n\nA beta update. See `docs/notes.md`\nfor more.\n\n## Fixes\n\n";
+    for (s32 i = 0; i < 20; ++i)
+        notes += "- Fix " + std::to_string(i) + ": a line that wraps\n  onto the next one in the file.\n";
+    DialogScreen dialog(ui, {"Kichijoji", "Kichijoji 9.9.9 is downloaded. Restart now?", {"Restart now", "Later"}, 1, {}, notes});
+    ui.draw();
+    Rml::ElementDocument *document = ui.context->GetDocument(0);
+    Rml::Element *text = document->GetElementById("text");
+    CHECK(document->GetElementById("message")->GetOffsetHeight() == 16);
+    Rml::Element *list = document->GetElementById("notes");
+    REQUIRE(list->GetNumChildren() == 23);
+    CHECK(list->GetChild(0)->GetInnerRML() == "Kichijoji 9.9.9");
+    CHECK(list->GetChild(1)->GetInnerRML() == "A beta update. See docs/notes.md for more.");
+    CHECK(list->GetChild(2)->GetInnerRML() == "Fixes");
+    Rml::Element *item = list->GetChild(3);
+    CHECK(item->GetClassNames() == "item");
+    CHECK(item->GetInnerRML().ends_with("Fix 0: a line that wraps onto the next one in the file."));
+    CHECK(item->GetOffsetHeight() == 16);
+    CHECK(item->GetOffsetWidth() >= text->GetClientWidth() - 1);
+    CHECK(text->GetScrollHeight() > text->GetClientHeight());
+    CHECK(text->GetScrollTop() == 0);
+    dialog.handleEvent(makeKey(SDLK_PAGEDOWN));
+    CHECK(text->GetScrollTop() == text->GetClientHeight() - 16);
+    dialog.handleEvent(makeKey(SDLK_PAGEUP));
+    CHECK(text->GetScrollTop() == 0);
+    CHECK(dialog.focused == 0);
+    Rml::Element *box = text->GetParentNode();
+    Rml::Element *last = document->GetElementById("button-1");
+    CHECK(last->GetAbsoluteTop() + last->GetOffsetHeight() <= box->GetAbsoluteTop() + box->GetOffsetHeight());
+}
+
 TEST_CASE("a dialog over the setup screen takes the input until it closes") {
     Gpu gpu(GpuMode::offscreen);
     Ui ui(gpu, nullptr);

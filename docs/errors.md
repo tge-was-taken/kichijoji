@@ -121,7 +121,9 @@ Run time:
   Tests: `requirements`, `disc_image`, `setup`.
 - Every dialog of the port (startup errors, memory card notices and problems, the update restart, setup errors) is a
   `DialogScreen` (res/ui/dialog.rml): a window of its own through `runDialog`, or over the setup screen's document.
-  Arrows, Enter and Esc (the cancel button) drive it; `setup` unit tests press its buttons offscreen. The setup
+  Arrows, Enter and Esc (the cancel button) drive it; PageUp, PageDown, the shoulder buttons and the wheel scroll its
+  text, below which the update restart shows the release notes (Markdown headings, items and paragraphs laid out).
+  `setup` unit tests press its buttons offscreen. The setup
   screen chooses files with `FileBrowser` (res/ui/files.rml, over its document): folders and the matching files,
   Enter opens or chooses, Backspace goes up, Esc cancels; above a root it lists the drives on Windows.
 
