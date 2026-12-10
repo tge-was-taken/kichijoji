@@ -38,6 +38,18 @@ std::optional<u32> parseFrame(std::string_view text) {
     return frame;
 }
 
+// Exactly bytes.size() bytes as hex digits, two per byte.
+bool parseHexBytes(std::string_view text, std::span<u8> bytes) {
+    if (text.size() != bytes.size() * 2)
+        return false;
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        const auto [end, error] = std::from_chars(text.data() + i * 2, text.data() + i * 2 + 2, bytes[i], 16);
+        if (error != std::errc() || end != text.data() + i * 2 + 2)
+            return false;
+    }
+    return true;
+}
+
 // Whether arg is --GROUP.KEY=VALUE.
 bool isSettingArg(std::string_view arg) {
     const std::size_t equals = arg.find('=');
@@ -161,6 +173,15 @@ std::optional<Config> Config::parse(std::span<char *const> args) {
             if (parseNumber(arg, "--dialog-answer=", answer) != true)
                 return std::nullopt;
             config.dialogAnswer = static_cast<s32>(answer);
+            continue;
+        }
+        if (arg.starts_with("--update-source=")) {
+            config.updateSource = arg.substr(16);
+            continue;
+        }
+        if (arg.starts_with("--update-key=")) {
+            if (!parseHexBytes(arg.substr(13), config.updateKey))
+                return std::nullopt;
             continue;
         }
 #endif

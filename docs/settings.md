@@ -687,4 +687,5 @@ asks both on its first start (the ONLINE screen, before the disc check) and writ
 `online.crash_reports` counts as asked. Auto update checks the signed `release.json` of the latest GitHub release after
 the window opens, downloads and stages a newer archive in `.update/` beside the exe, and installs it when the game
 quits (the player can restart at once); replaced files go to `.update/old/` and are removed on the next start. Crash
-reports: docs/errors.md, Sentry.
+reports: docs/errors.md, Sentry. The `update-restart` test checks a local folder instead (`--update-source=DIR`,
+`--update-key=HEX`, test builds only) and presses Restart now during the opening movie.
