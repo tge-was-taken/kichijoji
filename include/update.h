@@ -86,6 +86,10 @@ struct UpdateSource {
 };
 /// The latest release of the GitHub repository.
 UpdateSource getGitHubSource();
+/// release.json and v<version>/ archives in a local folder (tests).
+UpdateSource getFolderSource(const std::filesystem::path &folder);
+/// A FetchFunction that reads a local file.
+std::string fetchFile(const std::string &path, std::vector<u8> &out, std::stop_token stop);
 
 /// What an update check found: a newer release staged and ready, or why not.
 struct UpdateResult {
@@ -101,7 +105,8 @@ UpdateResult checkForUpdate(const UpdateFolder &folder, std::string_view current
 /// Runs checkForUpdate on a thread of its own; the window polls takeReady.
 class UpdateCheck {
 public:
-    void start(const UpdateFolder &folder, std::string currentVersion, FetchFunction fetch);
+    void start(const UpdateFolder &folder, std::string currentVersion, UpdateSource source, FetchFunction fetch,
+        const Ed25519Key &key);
     /// The release that became ready since the last call, once.
     std::optional<UpdateResult> takeReady();
     /// Whether a check is running.

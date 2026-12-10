@@ -21,6 +21,7 @@ struct Dialog {
     s32 cancel = 0;                    ///< the answer to Esc or closing the window
     /// Called with the pressed button; false keeps the dialog open (Copy, Open folder). None: every button closes it.
     std::function<bool(s32)> onButton;
+    std::string notes = {};  ///< Markdown below the text, scrolled with it: # and ## headings, - items and paragraphs
 };
 
 /// res/ui/dialog.rml on `ui`, over any document already there; closes its document when destroyed.
@@ -33,6 +34,8 @@ public:
     void handleEvent(const SDL_Event &event);
     void update() {}
     void press(s32 button);
+    /// Scrolls the text and notes by `pages` of their box, less a line (PageUp, PageDown, the shoulder buttons).
+    void scrollText(s32 pages);
 
     Dialog dialog;
     std::optional<s32> choice;  ///< set once a button closed it

@@ -216,6 +216,8 @@ struct Config {
     std::string crashScreen;    ///< --crash-screen=FILE: show crash report FILE in a window, offering a restart, and exit
     u32 crashPid = 0;           ///< --crash-pid=N: the crashed process, which the crash screen's restart waits for
     std::optional<s32> dialogAnswer;  ///< --dialog-answer=N: tests: each dialog is answered with button N once drawn
+    std::string updateSource;  ///< --update-source=DIR: tests: check for an update in DIR (getFolderSource), in any build
+    std::array<u8, 32> updateKey{};  ///< --update-key=HEX: tests: the Ed25519 public key of --update-source's release.json
     std::string script;  ///< --script=FILE: driver script run from the first frame; none when empty
     std::optional<Preset> preset;  ///< --preset=NAME: applied over the settings file; headless runs start from original
     std::string settingsFile;  ///< --settings=FILE: settings.toml beside the executable when windowed, none when headless

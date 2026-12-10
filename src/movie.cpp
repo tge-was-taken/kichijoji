@@ -736,7 +736,9 @@ extern "C" s32 movPlay(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) {
         runtime.renderer.loadImage(rect, pixels);
         const u32 shown = buffer;
         buffer ^= 1;
-        if (k + 1 >= stream.frames.size() || static_cast<s32>(stream.frames[k + 1].number) >= endFrame || end != MovieEnd::played)
+        // A run told to stop ends at its next frame, and a movie runs no GameLoop frame until it ends.
+        if (k + 1 >= stream.frames.size() || static_cast<s32>(stream.frames[k + 1].number) >= endFrame ||
+            end != MovieEnd::played || getGameRun().stop.stop_requested())
             break;
         player.waitForSectors(stream.frames[k + 1].lastSector + 1);
         VSync(0);

@@ -81,12 +81,10 @@ std::filesystem::file_time_type getSettingsTime(const std::string &path) {
 
 // Asks whether to restart into a downloaded release now; later, quitting installs it.
 bool askRestart(const UpdateResult &update) {
-    std::string text = std::string(appName) + " " + update.readyVersion + " is downloaded.\n\n";
-    if (!update.notes.empty())
-        text += update.notes + "\n\n";
-    text += "Restart now to update? Progress since your last save is lost.\nLater: it installs when you quit.";
+    const std::string text = std::string(appName) + " " + update.readyVersion +
+        " is downloaded. Restart now to update? Progress since your last save is lost.\nLater: it installs when you quit.";
     const HangWatchHold hold;
-    const bool restart = runDialog({appName, text, {"Restart now", "Later"}, 1, {}}) == 0;
+    const bool restart = runDialog({appName, text, {"Restart now", "Later"}, 1, {}, update.notes}) == 0;
     logInfo("%s: %s %s", __func__, update.readyVersion.c_str(), restart ? "restart now" : "later");
     return restart;
 }
@@ -312,8 +310,9 @@ bool runWindow(Runtime &runtime, Platform &platform, std::span<char *const> args
     stop.request_stop();
     stopHangWatch();
     SDL_RemoveEventWatch(countWindowEvent, &windowPasses);
-    runtime.vblank.stop();
+    // The game ends at its next frame, and its waits for a vblank count (a movie's sectors) need the vblanks until then.
     game.join();
+    runtime.vblank.stop();
     reportNullAccesses();
     return restart;
 }
@@ -481,8 +480,10 @@ int main(int argc, char **argv) {
         // The window now knows its pixel height and aspect, so render auto settings resolve.
         runtime.renderer.requestSettings(runtime.config.render);
         UpdateCheck updateCheck;
-        if (publicRelease && config->online.autoUpdate && isReleaseVersion(smtVersion))
-            updateCheck.start(updates, smtVersion, fetchHttp);
+        if (!config->updateSource.empty())
+            updateCheck.start(updates, smtVersion, getFolderSource(config->updateSource), fetchFile, config->updateKey);
+        else if (publicRelease && config->online.autoUpdate && isReleaseVersion(smtVersion))
+            updateCheck.start(updates, smtVersion, getGitHubSource(), fetchHttp, releasePublicKey);
         restart = runWindow(runtime, platform, args, updateCheck);
         updateCheck.stop();
     }

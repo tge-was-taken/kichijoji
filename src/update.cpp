@@ -648,6 +648,17 @@ UpdateSource getGitHubSource() {
     return {base + "latest/download/release.json", base + "download/"};
 }
 
+UpdateSource getFolderSource(const std::filesystem::path &folder) {
+    return {(folder / "release.json").string(), (folder / "").string()};
+}
+
+std::string fetchFile(const std::string &path, std::vector<u8> &out, std::stop_token) {
+    std::ifstream file(path, std::ios::binary);
+    if (file)
+        out.assign(std::istreambuf_iterator<char>(file), {});
+    return !file.is_open() || file.bad() ? std::format("{}: can't read {}", __func__, path) : std::string();
+}
+
 UpdateResult checkForUpdate(const UpdateFolder &folder, std::string_view currentVersion, const UpdateSource &source,
     const FetchFunction &fetch, const Ed25519Key &key, std::stop_token stop) {
     UpdateResult result;
@@ -704,11 +715,12 @@ UpdateResult checkForUpdate(const UpdateFolder &folder, std::string_view current
     return result;
 }
 
-void UpdateCheck::start(const UpdateFolder &folder, std::string currentVersion, FetchFunction fetch) {
+void UpdateCheck::start(const UpdateFolder &folder, std::string currentVersion, UpdateSource source, FetchFunction fetch,
+    const Ed25519Key &key) {
     running = true;
-    thread = std::jthread([this, folder, currentVersion = std::move(currentVersion), fetch = std::move(fetch)](
-                              std::stop_token stop) {
-        UpdateResult result = checkForUpdate(folder, currentVersion, getGitHubSource(), fetch, releasePublicKey, stop);
+    thread = std::jthread([this, folder, currentVersion = std::move(currentVersion), source = std::move(source),
+                              fetch = std::move(fetch), key](std::stop_token stop) {
+        UpdateResult result = checkForUpdate(folder, currentVersion, source, fetch, key, stop);
         if (!result.error.empty())
             logWarning("update: %s", result.error.c_str());
         else if (result.readyVersion.empty())

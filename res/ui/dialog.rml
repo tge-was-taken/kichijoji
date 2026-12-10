@@ -3,13 +3,21 @@
     <link type="text/rcss" href="screen.rcss"/>
     <style>
         .box { height: 368px; }
-        #text { white-space: pre-wrap; height: 216px; overflow-y: auto; }
+        #text { height: 216px; overflow-y: auto; }
+        #message { white-space: pre-wrap; }
+        #notes .title, #notes .heading { margin-top: 16px; color: #b58439; }
+        #notes .paragraph { margin-top: 8px; }
+        #notes .item { position: relative; margin-top: 4px; padding-left: 16px; }
+        #notes .bullet { position: absolute; left: 0; top: 0; }
     </style>
 </head>
 <body>
 <div class="box">
     <h1 id="title"/>
-    <p id="text"/>
+    <div id="text">
+        <p id="message"/>
+        <div id="notes"/>
+    </div>
     <div id="buttons" class="rows"/>
 </div>
 </body>

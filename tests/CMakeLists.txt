@@ -273,6 +273,12 @@ if(SMT_CRASH_TEST)
     add_game_test(crash-screen crash_screen 180 crash "-DVIDEO=${SMT_STRESS_VIDEO}" "-DHANG_SECONDS=${window_hang_seconds}")
     set_tests_properties(crash-screen PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0" ${window_lock})
 endif()
+# Restart now in an update dialog during the opening movie ends the run, installs the release and starts it.
+find_program(OPENSSL openssl)
+if(SMT_CRASH_TEST AND NOT WIN32 AND OPENSSL)
+    add_game_test(update-restart update_restart 180 "" "-DVIDEO=${SMT_STRESS_VIDEO}" -DDELAY=8)
+    set_tests_properties(update-restart PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0" ${window_lock})
+endif()
 # Crash upload of a public release: a fault with a minidump, a terminate with an event, none when the player said no.
 if(SMT_CRASH_TEST AND SMT_PUBLIC_RELEASE)
     foreach(case segv:ON terminate:ON segv:OFF)
