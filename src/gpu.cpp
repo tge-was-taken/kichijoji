@@ -124,7 +124,12 @@ Gpu::Gpu(GpuMode mode) : mode(mode) {
 Gpu::~Gpu() {
     if (device)
         SDL_DestroyGPUDevice(device);
-    SDL_Quit();
+    if (mode == GpuMode::none)
+        return;
+    // A dialog's device ends while the game window's runs on, so only the last user of SDL quits it.
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    if (SDL_WasInit(0) == 0)
+        SDL_Quit();
 }
 
 void Gpu::addUser(const GpuUser &user) {
